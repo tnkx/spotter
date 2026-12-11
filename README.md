@@ -4,7 +4,7 @@
 
 Spotter is a tool for small local businesses (gyms, studios, cafés). It reads a business's reviews, comments and messages. Then it drafts the replies and the social posts in the owner's own voice. The owner approves every one with a click.
 
-**▶ Live demo: link coming shortly (hosted on Vercel)**
+**▶ Live demo: [spotter-kappa-two.vercel.app](https://spotter-kappa-two.vercel.app/)**
 No sign-up, no install. Everything in it is sample data, and nothing is sent anywhere.
 
 ![Spotter: the Today screen](docs/screenshots/2-today.png)
