@@ -1,0 +1,1006 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>html{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Spotter</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+<style>
+/* Spotter. One system: 4px spacing grid, three radii (8/12/16), one hairline, type scale 12/13/14/16/20/28.
+   Layout: grey canvas, menu rail, white work panel, warm "Going out" panel. Pastel only where it carries meaning. */
+:root{
+  --page:#f4f4f6;--bg:#ffffff;--soft:#f7f7f9;--panel:#fbf8f3;--line:#e9e8ee;--line-2:#dcdbe3;
+  --ink:#1b1924;--muted:#6c6a79;--faint:#9896a4;--btn-bg:#1b1924;--btn-fg:#ffffff;
+  --plum:#7a5bd0;--teal:#2c9d92;--orange:#e9794a;
+  --card-plum:#efeafb;--card-teal:#e1f3ef;--card-orange:#fdece1;--on-plum:#39296e;--on-teal:#0e4a43;--on-orange:#6b3312;
+  --good:#1f7f55;--warn:#a2610d;--bad:#c2412f;--star:#f0a531;--good-bg:#e5f4ec;--warn-bg:#fbf0db;--bad-bg:#fbe7e3;
+  --shadow:0 0 0 1px var(--line);--pop:0 0 0 1px var(--line),0 18px 44px -22px rgba(27,25,36,.38);
+  --r1:8px;--r2:12px;--r3:16px;
+  --display:"Geist","Inter","Segoe UI",system-ui,sans-serif;--body:"Geist","Inter","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--ink);font:400 14px/1.5 var(--body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,h4{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:28px;line-height:1.15;letter-spacing:-.02em} h2{font-size:16px;line-height:1.3} h3{font-size:15px;line-height:1.35} h4{font-size:14px}
+p,dl,dd,ul,ol,blockquote{margin:0} p,li,dd,blockquote,q{text-wrap:pretty}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
+:focus-visible{outline:2px solid var(--plum);outline-offset:2px;border-radius:6px}
+.muted{color:var(--muted)} .num{font-variant-numeric:tabular-nums} .disp{font-family:var(--display);font-weight:600} .vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.c-plum{background:var(--card-plum);color:var(--on-plum)} .c-teal{background:var(--card-teal);color:var(--on-teal)} .c-orange{background:var(--card-orange);color:var(--on-orange)}
+
+/* ---- controls ---- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:0 14px;border-radius:var(--r1);background:var(--btn-bg);color:var(--btn-fg);font-size:13.5px;font-weight:500;white-space:nowrap;transition:opacity .12s}
+.btn:hover{opacity:.88} .btn[disabled]{opacity:.35;cursor:default}
+.btn.ghost{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-2)} .btn.ghost:hover{background:var(--soft);opacity:1}
+.btn.sm{min-height:30px;padding:0 11px;font-size:13px}
+label.btn{cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:30px;padding:0 12px;border-radius:var(--r1);font-size:13px;font-weight:500;color:var(--muted);box-shadow:inset 0 0 0 1px var(--line-2);background:var(--bg)}
+.chip[aria-pressed="true"]{background:var(--card-plum);color:var(--on-plum);box-shadow:none} .chip[disabled]{opacity:.5;cursor:default}
+.tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{padding:10px 0;margin-bottom:-1px;border-bottom:2px solid transparent;font-size:13.5px;font-weight:500;color:var(--muted);white-space:nowrap}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+.pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:99px;font-size:11.5px;font-weight:500;line-height:1.5;background:var(--soft);color:var(--muted);white-space:nowrap}
+.pill.good{background:var(--good-bg);color:var(--good)} .pill.warn{background:var(--warn-bg);color:var(--warn)} .pill.bad{background:var(--bad-bg);color:var(--bad)}
+.tag{display:inline-flex;padding:2px 8px;border-radius:6px;font-size:12px;line-height:1.5;background:var(--soft);color:var(--muted)}
+.chan{display:flex;flex-wrap:wrap;gap:6px}
+.cl,.gl{display:block;font-size:12px;font-weight:500;color:var(--faint);margin-bottom:6px}
+.check{padding:10px 12px;border-radius:var(--r1);background:var(--warn-bg);color:var(--warn);font-size:13px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.skipb,.skip,.back{font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line-2)}
+.back{display:inline-block;text-decoration:none} .back:hover,.skipb:hover,.skip:hover{color:var(--ink)}
+.gbtn{display:inline-flex;align-self:flex-start;align-items:center;min-height:30px;padding:0 12px;border-radius:var(--r1);background:var(--btn-bg);color:var(--btn-fg);font-size:13px;font-weight:500;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;max-width:calc(100% - 32px);padding:10px 16px;border-radius:var(--r1);background:var(--ink);color:var(--bg);font-size:13.5px;font-weight:500;box-shadow:var(--pop)}
+.tablewrap{overflow-x:auto} table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:10px 12px 10px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)} th{font-size:12px;font-weight:500;color:var(--faint)} tr:last-child td{border-bottom:0}
+
+/* ---- top strip ---- */
+.simbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;max-width:1600px;margin:0 auto;gap:8px 16px;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));font-size:12.5px;color:var(--muted)}
+.simbar b{font-weight:600;color:var(--ink)} .simbar>button{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line-2)}
+.switch{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:2px;padding:3px;border-radius:10px;background:var(--bg);box-shadow:var(--shadow)}
+.switch button{padding:4px 12px;border-radius:7px;font-weight:500;color:var(--muted)} .switch button[aria-pressed="true"]{background:var(--btn-bg);color:var(--btn-fg)}
+
+/* ---- onboarding ---- */
+.intro{max-width:1120px;margin:0 auto;padding-block:48px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:56px;align-items:start}
+.intro>div:first-child{display:flex;flex-direction:column;gap:24px}
+.logo{display:flex;align-items:center;gap:9px;font:600 17px var(--display);letter-spacing:-.01em} .logo i{display:flex;gap:3px;align-items:flex-end} .logo i span{display:block;width:5px;border-radius:2px}
+.intro h1{font-size:clamp(34px,4.6vw,52px);line-height:1.04;letter-spacing:-.03em} .intro h1 em{font-style:normal;color:var(--orange)}
+.lede{font-size:17px;line-height:1.5;color:var(--muted);max-width:52ch}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px} .how div{padding:16px;border-radius:var(--r2)} .how b{display:block;font-size:15px;font-weight:600;margin-bottom:4px} .how p{font-size:13px;line-height:1.45}
+.connect{background:var(--bg);box-shadow:var(--shadow);border-radius:var(--r3);padding:28px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.connect h2{font-size:20px} .connect .btn{width:100%;min-height:40px} .connect .skip{align-self:center}
+.stp{list-style:none;display:flex;flex-wrap:wrap;gap:6px 16px;padding:0;font-size:12.5px;color:var(--faint)}
+.stp li{display:flex;align-items:center;gap:6px} .stp span{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;font-size:11px;font-weight:600;box-shadow:inset 0 0 0 1px var(--line-2)}
+.stp .on{color:var(--ink);font-weight:500} .stp .on span{background:var(--btn-bg);color:var(--btn-fg);box-shadow:none} .stp .done span{background:var(--good);color:#fff;box-shadow:none}
+.frm{display:grid;gap:12px} .frm label{display:grid;gap:6px;font-size:12px;font-weight:500;color:var(--muted)}
+.frm input{width:100%;min-height:38px;padding:0 12px;border:1px solid var(--line-2);border-radius:var(--r1);background:var(--bg);color:var(--ink);font:400 14px var(--body)}
+.perm{list-style:none;padding:0;display:grid;gap:8px;font-size:13.5px} .perm li{padding:10px 12px;border-radius:var(--r1);background:var(--soft)}
+.fnd{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;font-size:13px} .fnd span{display:flex;align-items:center;gap:8px} .fnd i{font-style:normal}
+.steps{list-style:none;padding:0;display:grid;gap:12px} .steps li{display:flex;align-items:center;gap:10px;color:var(--faint)}
+.steps .dot{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;font-size:11px;box-shadow:inset 0 0 0 1px var(--line-2)}
+.steps .on{color:var(--ink)} .steps .on .dot{box-shadow:inset 0 0 0 2px var(--plum)} .steps .done{color:var(--ink)} .steps .done .dot{background:var(--good);color:#fff;box-shadow:none}
+
+.intro.one{grid-template-columns:minmax(0,1fr);max-width:880px;padding-block:24px 64px}
+.intro.one .connect{gap:28px;padding:32px}
+.vhead{display:flex;flex-direction:column;gap:6px} .vhead h2{font-size:24px;letter-spacing:-.02em}
+.vsec{display:flex;flex-direction:column;gap:12px;padding-top:24px;border-top:1px solid var(--line)} .vsec h3{display:flex;align-items:baseline;gap:8px;font-size:16px} .vsec h3 span{font:400 12.5px var(--body);letter-spacing:0} .vsec>p{margin-top:-8px;font-size:13px}
+.vgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px} .vgrid label{display:grid;gap:6px;font-size:12px;font-weight:500;color:var(--muted)}
+.vgrid input,.vw input,.vsec textarea{width:100%;min-height:38px;padding:0 12px;border:1px solid var(--line-2);border-radius:var(--r1);background:var(--bg);color:var(--ink);font:400 14px var(--body)}
+.vsec textarea{display:block;padding:10px 12px;line-height:1.5;resize:vertical}
+.vq{padding:12px;border-radius:var(--r1);background:var(--soft)} .vq .cl{margin-bottom:2px} .vq p{font-size:14.5px;font-weight:500}
+.vopts{display:grid;gap:8px}
+.vopt{display:grid;grid-template-columns:16px 168px minmax(0,1fr);gap:12px 16px;align-items:start;padding:14px;border-radius:var(--r1);box-shadow:inset 0 0 0 1px var(--line-2);font-size:13.5px;line-height:1.5}
+.vopt:hover{background:var(--soft)} .vopt[aria-checked="true"]{background:var(--card-plum);box-shadow:inset 0 0 0 1.5px var(--plum)}
+.vdot{width:16px;height:16px;margin-top:2px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line-2);background:var(--bg)} .vopt[aria-checked="true"] .vdot{box-shadow:inset 0 0 0 5px var(--plum)}
+.vn b{display:block;font-weight:600} .vn span{display:block;font-size:12.5px;color:var(--muted)}
+.vw{display:flex;flex-direction:column;gap:8px} .vw .cl{margin:0}
+.tag.rm{gap:6px;align-items:center;color:var(--ink)} .tag.rm span{color:var(--faint)} .tag.rm:hover{background:var(--bad-bg);color:var(--bad)}
+.intro.one .connect .btn{width:auto;min-height:36px} .intro.one .connect .btn.sm{min-height:30px} .intro.one .vfoot .btn{min-width:140px}
+@media (max-width:640px){.vgrid{grid-template-columns:1fr}.vopt{grid-template-columns:16px minmax(0,1fr)}.vr{grid-column:2}.intro.one .connect{padding:20px}}
+.intro.one .connect.wz{max-width:640px;margin:0 auto;width:100%;gap:24px}
+.wzbar{display:flex;gap:6px} .wzbar i{flex:1;height:4px;border-radius:99px;background:var(--line)} .wzbar i.on{background:var(--plum)}
+.wzhint{margin-top:-12px;font-size:13px;color:var(--muted)}
+.wzsrc{margin-top:-6px;font-size:13px;color:var(--muted)} .evd{margin-left:8px;font-size:11.5px;font-weight:400;opacity:.65}
+.know{display:grid;grid-template-columns:104px minmax(0,1fr);gap:0 16px;font-size:13.5px} .know dt{padding:10px 0;color:var(--faint);font-size:12.5px;border-top:1px solid var(--line)} .know dd .pill{flex:none} .know dd{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;padding:10px 0;border-top:1px solid var(--line)} .know dt:first-of-type,.know dd:first-of-type{border-top:0}
+.siteask{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px;border-radius:var(--r1);background:var(--warn-bg);font-size:13.5px} .siteask b{font-weight:600}
+.wzg{display:flex;flex-direction:column;gap:12px} .wzg h3{font-size:20px;letter-spacing:-.02em}
+.chip.lg{min-height:38px;padding:0 14px;font-size:14px;border-radius:99px} .chip.lg[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--plum)}
+.wzadd{min-height:38px;width:150px;padding:0 14px;border:1px dashed var(--line-2);border-radius:99px;background:var(--bg);color:var(--ink);font:400 14px var(--body)}
+.chat{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:var(--r2);background:var(--soft)}
+.bub{max-width:86%;padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.5} .bub span{display:block;margin-bottom:2px;font-size:11.5px;font-weight:500;opacity:.65}
+.bub.in{align-self:flex-start;background:var(--bg);box-shadow:var(--shadow);border-bottom-left-radius:4px} .bub.out{align-self:flex-end;background:var(--card-plum);color:var(--on-plum);border-bottom-right-radius:4px}
+.wz .fnd{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px} .wz>h2{font-size:20px;letter-spacing:-.02em} .wz>h2+p{margin-top:-10px} .wz>.btn{align-self:flex-start;min-width:160px}
+.wzfoot{padding-top:8px} .wzfoot .skip{margin-left:auto}
+.vid{position:relative;aspect-ratio:16/9;border-radius:var(--r3);overflow:hidden;background:#1d1433;box-shadow:var(--shadow)}
+.vid video{display:block;width:100%;height:100%;object-fit:cover}
+.vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px 0 8px;border-radius:99px;background:var(--bg);color:var(--ink);font-size:14px;font-weight:500;white-space:nowrap;box-shadow:0 12px 32px -12px rgba(0,0,0,.6);transition:transform .15s}
+.vplay:hover{transform:translate(-50%,-50%) scale(1.03)}
+.vplay i{position:relative;width:30px;height:30px;border-radius:50%;background:var(--btn-bg)} .vplay i::after{content:"";position:absolute;left:12px;top:9px;border-left:10px solid #fff;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.wzta{display:block;width:100%;padding:10px 12px;border:1px solid var(--line-2);border-radius:var(--r1);background:var(--bg);color:var(--ink);font:400 14px/1.5 var(--body);resize:vertical}
+/* ---- shell ---- */
+.app{display:grid;grid-template-columns:248px minmax(0,1fr) 304px;gap:12px;max-width:1600px;margin:0 auto;padding:0 12px 12px;min-height:calc(100vh - 52px);align-items:start}
+.app.wide{grid-template-columns:248px minmax(0,1fr)}
+.rail{display:flex;flex-direction:column;gap:16px;padding:8px 2px;margin:0 -2px;position:sticky;top:8px;max-height:calc(100vh - 16px);overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.rail .logo{padding:0 10px}
+.who{display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:10px;align-items:center;padding:10px;border-radius:var(--r2);background:var(--bg);box-shadow:var(--shadow)}
+.who b{font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .who>span:last-child{font-size:12px;color:var(--muted)}
+.ava{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:var(--r1);font-size:13px;font-weight:600}
+.who .ava{grid-row:span 2} .ava.xs{width:28px;height:28px;border-radius:7px;font-size:11px}
+nav{display:grid;gap:2px}
+.navlab{display:block;padding:0 10px 4px;font-size:12px;font-weight:500;color:var(--faint)} .navlab.nl2{padding-top:12px}
+nav button{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:var(--r1);font-size:13.5px;font-weight:500;color:var(--muted);white-space:nowrap}
+nav button svg{flex:none;width:16px;height:16px} nav button:hover{color:var(--ink)}
+nav button[aria-current="true"]{background:var(--bg);color:var(--ink);box-shadow:var(--shadow)}
+.count{margin-left:auto;padding:0 7px;border-radius:99px;background:var(--card-orange);color:var(--on-orange);font-size:11.5px;font-weight:600;line-height:18px}
+.ddw{position:relative;display:flex;flex-direction:column}
+.dd{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:var(--r1);background:var(--bg);box-shadow:var(--shadow);font-size:13.5px;font-weight:500;white-space:nowrap}
+.dd svg{flex:none;margin-left:auto;width:14px;height:14px;color:var(--faint);transition:transform .15s} .dd[aria-expanded="true"] svg{transform:rotate(180deg)}
+.ddm{position:absolute;left:0;right:0;bottom:calc(100% + 6px);z-index:15;min-width:220px;max-height:min(340px,45vh);overflow-y:auto;display:grid;gap:1px;padding:4px;border-radius:var(--r2);background:var(--bg);box-shadow:var(--pop)}
+.ddm button{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:6px;font-size:13.5px} .ddm button:hover,.ddm button:focus-visible{background:var(--soft)} .ddm button[aria-selected="true"]{background:var(--soft);font-weight:500}
+.mono{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:var(--r1);background:var(--soft);color:var(--faint);font-size:12px;font-weight:600;font-style:normal}
+.mono.lit{background:var(--card-teal);color:var(--on-teal)} .mono.mini{width:22px;height:22px;border-radius:6px;font-size:9.5px} .mono.sm{width:28px;height:28px;border-radius:7px}
+.main{display:flex;flex-direction:column;gap:24px;min-width:0;padding:32px 40px 48px;background:var(--bg);border-radius:var(--r3);box-shadow:var(--shadow)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:16px}
+.head>div:first-child{display:flex;flex-direction:column;gap:6px;min-width:0;align-items:flex-start} .head p{font-size:14px;max-width:72ch}
+.head h1{display:flex;align-items:center;gap:12px}
+.lede2{font-size:15px;color:var(--muted);max-width:68ch}
+.side{display:flex;flex-direction:column;gap:24px;min-width:0;padding:28px 24px;background:var(--panel);border-radius:var(--r3);box-shadow:var(--shadow);position:sticky;top:8px;max-height:calc(100vh - 16px);overflow-y:auto;scrollbar-width:thin}
+.side>h2+p{margin-top:-20px;font-size:13px}
+.day{display:flex;flex-direction:column;gap:12px} .day>span{font-size:12px;font-weight:500;color:var(--faint)} .day>p{font-size:13px}
+.slot{display:grid;grid-template-columns:44px 2px minmax(0,1fr);gap:12px} .slot time{font-size:13.5px;font-weight:600} .slot i{border-radius:2px;background:var(--teal)} .slot.p i{background:var(--plum)} .slot.o i{background:var(--orange)}
+.slot small{display:block;font-size:12px;color:var(--muted)} .slot b{display:block;font-size:13.5px;font-weight:500;line-height:1.35}
+.slot.new{animation:pop .45s ease} @keyframes pop{from{opacity:.2;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* ---- generic card pieces ---- */
+.w,.note,.task,.rev,.post,.cx,.ch,.wk,.wr,.per,.doc,.lp,.rep,.mat{background:var(--bg);box-shadow:var(--shadow);border-radius:var(--r2)}
+.w{display:flex;flex-direction:column;gap:12px;min-width:0;padding:16px} .w .w{box-shadow:none;padding:0}
+.w.empty,.w.lockd{background:var(--soft);box-shadow:none;align-items:flex-start} .w.pubd{background:var(--good-bg);box-shadow:none;align-items:flex-start}
+.wh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px} .wh b{font-weight:600} .wh>span:not(.pill){font-size:12.5px;color:var(--muted)}
+.sec{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px} .tiles.t3{grid-template-columns:repeat(3,minmax(0,1fr))} .tiles.t3:has(>:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))} .tiles.t3:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+.tile{padding:14px 16px;border-radius:var(--r1);background:var(--soft)} .tile b{display:block;font:600 20px/1.2 var(--display);letter-spacing:-.01em} .tile span{display:block;font-size:12.5px;line-height:1.35;color:var(--muted);text-wrap:balance}
+.track{height:6px;border-radius:99px;background:var(--soft);overflow:hidden} .track span{display:block;height:100%;border-radius:99px}
+.br{display:grid;grid-template-columns:minmax(96px,168px) minmax(0,1fr) 44px;gap:12px;align-items:center;font-size:13.5px} .br .num{text-align:right;color:var(--muted)}
+.rl{display:grid;gap:8px} .rl>div{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px;border-radius:var(--r1);background:var(--soft);font-size:13.5px} .rl .live{align-self:stretch;background:var(--bg)}
+.sp{display:block;width:100%;height:64px;border-radius:6px} .ax{display:flex;justify-content:space-between;font-size:11.5px;color:var(--faint)}
+.hrs{display:flex;align-items:flex-end;gap:3px;height:64px} .hrs i{flex:1;min-height:2px;border-radius:2px 2px 0 0;background:var(--card-teal)} .hrs i.pk{background:var(--teal)}
+.ol{padding-left:18px;display:grid;gap:6px;font-size:13.5px}
+.dir{display:grid;grid-template-columns:112px minmax(0,1fr);gap:8px 16px;font-size:13.5px} .dir dt,.sd dt{font-size:12.5px;color:var(--faint)}
+.ev{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:baseline} .ev b{font:600 18px var(--display)} .ev span{font-size:13.5px;text-wrap:balance} .mat>span:last-child,.wb h3,.big .meta,.task span,.slot b,.ch div span{text-wrap:pretty} .ev i{font-style:normal}
+.col2,.chv .col{display:flex;flex-direction:column;gap:16px;min-width:0}
+
+/* ---- today ---- */
+.alert{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 16px;border-radius:var(--r2);background:var(--warn-bg);color:var(--warn)}
+.alert b{display:block;font-weight:600;color:var(--ink)} .alert p{font-size:13px}
+.abars{display:flex;align-items:flex-end;gap:3px;height:32px} .abars i{width:8px;min-height:3px;border-radius:2px 2px 0 0;background:currentColor;opacity:.35} .abars i.hot{opacity:1}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.big{display:flex;flex-direction:column;gap:4px;min-width:0;min-height:152px;padding:20px;border-radius:var(--r2);transition:transform .15s} button.big:hover{transform:translateY(-2px)}
+.big .n{font:600 36px/1 var(--display);letter-spacing:-.02em} .big h3{font-size:15px} .big .meta{margin-top:auto;padding-top:12px;font-size:12.5px;line-height:1.4}
+.bar{height:4px;margin-top:8px;border-radius:99px;background:color-mix(in srgb,currentColor 16%,transparent);overflow:hidden} .bar span{display:block;height:100%;border-radius:99px;background:currentColor;transition:width .5s}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px;align-items:start} .two>div{display:flex;flex-direction:column;gap:12px;min-width:0}
+.task{display:block;width:100%;padding:14px 16px} .task b{display:block;font-weight:600} .task span{font-size:13px;color:var(--muted)} .task .stars{color:var(--star)}
+.note{padding:14px 16px} .note b{font-weight:600}
+
+/* ---- reviews ---- */
+.rev{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;padding:20px} .rev+.rev{margin-top:-8px} .rev>div{display:flex;flex-direction:column;gap:10px;min-width:0;align-items:flex-start}
+.rtop{display:flex;flex-wrap:wrap;align-items:center;gap:8px} .rtop b{font-weight:600}
+.stars{color:var(--star);font-size:13px;letter-spacing:1px} .stars s{color:var(--line-2);text-decoration:none}
+.rev blockquote{font-size:14.5px;line-height:1.55}
+.draft{display:flex;flex-direction:column;gap:8px;align-self:stretch;align-items:stretch!important}
+.draft label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:500;color:var(--faint)}
+.draft textarea{display:block;width:100%;min-height:56px;padding:12px;border:0;border-radius:var(--r1);background:var(--soft);color:var(--ink);font:400 14px/1.55 var(--body);resize:none;overflow:hidden}
+.seg{display:inline-flex;padding:2px;border-radius:7px;background:var(--soft)} .seg button{padding:2px 10px;border-radius:5px;font-size:12px;font-weight:500;color:var(--muted)} .seg button[aria-pressed="true"]{background:var(--bg);color:var(--ink);box-shadow:var(--shadow)}
+.live{padding:12px;border-radius:var(--r1);background:var(--soft);font-size:14px;line-height:1.55} .live small{display:block;margin-bottom:6px;font-size:12px;color:var(--muted)}
+
+/* ---- what members say ---- */
+.tcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px} .tcols>div{display:flex;flex-direction:column;gap:20px;min-width:0}
+.trow{display:flex;flex-direction:column;gap:6px} .trow .l{display:flex;justify-content:space-between;gap:12px;font-weight:500} .trow q{font-size:13px;color:var(--muted)} .trow .fix{font-size:13px}
+
+/* ---- pictures made for posts (sized by their own width) ---- */
+.art{container-type:inline-size;display:block;width:100%;min-width:0;overflow:hidden;border-radius:10px;text-align:left}
+.art .in{height:100%;padding:8cqw;display:flex;flex-direction:column;justify-content:space-between;gap:3cqw}
+.r11{aspect-ratio:1} .r45{aspect-ratio:4/5} .r916{aspect-ratio:9/16} .r23{aspect-ratio:2/3} .r169{aspect-ratio:16/9} .r43{aspect-ratio:4/3} .r191{aspect-ratio:1.91}
+.art p{font-family:var(--display);font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.art .q{font-size:8.4cqw;line-height:1.18} .art .q.s{font-size:6.2cqw;line-height:1.25} .art .hd{font-size:10.6cqw;line-height:1.06} .art .hd.l{font-size:7.8cqw;line-height:1.12} .art .bg{font-size:21cqw;line-height:1;letter-spacing:-.03em}
+.art small{font-size:4.3cqw;line-height:1.3} .art .lab{font-size:3.6cqw;font-weight:600;letter-spacing:.08em;text-transform:uppercase} .art em{font-style:normal;font-size:3.5cqw;font-weight:500;opacity:.75}
+.r169 .q,.r191 .q{font-size:5.5cqw} .r169 .q.s,.r191 .q.s{font-size:4.3cqw} .r169 .hd,.r191 .hd{font-size:6.8cqw} .r169 .hd.l,.r191 .hd.l{font-size:5.1cqw} .r169 .bg,.r191 .bg{font-size:12.5cqw}
+.r169 small,.r191 small{font-size:3.1cqw} .r169 .in,.r191 .in{padding:5cqw;gap:1.5cqw} .r169 em,.r191 em,.r169 .lab,.r191 .lab{font-size:2.5cqw}
+.r43 .q{font-size:6.9cqw} .r43 .hd{font-size:8.8cqw} .r43 .hd.l{font-size:6.5cqw} .r43 .bg{font-size:16.5cqw} .r43 .in{padding:6cqw}
+.hbars{flex:1;min-height:0;display:flex;align-items:flex-end;gap:1.2cqw} .hbars i{flex:1;border-radius:1cqw 1cqw 0 0;background:currentColor;opacity:.22} .hbars i.lo{opacity:1}
+.hax{display:grid;grid-template-columns:repeat(16,1fr);font-size:3cqw;opacity:.8;white-space:nowrap}
+
+/* ---- posts and channel versions ---- */
+.posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.post{display:flex;flex-direction:column;min-width:0;overflow:hidden} .post .art{border-radius:0} .pv{display:block;width:100%;cursor:pointer}
+.post .body{display:flex;flex-direction:column;gap:10px;flex:1;padding:16px} .post .cap{font-size:13.5px} .post .acts{margin-top:auto;padding-top:4px}
+.cxgrid{columns:3 300px;column-gap:16px} .cx{break-inside:avoid;display:flex;flex-direction:column;gap:12px;margin-bottom:16px;padding:16px}
+.cx header{display:flex;align-items:center;gap:10px} .cx header div{flex:1;min-width:0} .cx header b{display:block;font-weight:600} .cx header div span{display:block;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cx.off .mock{opacity:.35}
+.mock{display:flex;flex-direction:column;gap:10px;min-width:0;padding:12px;border-radius:10px;background:var(--soft);font-size:13px;line-height:1.45} .mock p{overflow-wrap:anywhere} .mock .pre{white-space:pre-line}
+.mh{display:flex;align-items:center;gap:8px} .mh b{display:block;font-size:13px;font-weight:600} .mh span{font-size:12px;color:var(--muted)}
+.hash,.mock u{color:var(--plum);text-decoration:none} .cnt{font-size:12px;color:var(--faint)} .cnt.over{color:var(--bad);font-weight:600}
+.fc{padding:8px 10px;border-radius:6px;background:var(--bg);font-size:12.5px} .fc b{display:block;font-size:11.5px;font-weight:500;color:var(--faint)}
+.car{position:relative;display:block;width:100%;cursor:pointer} .dots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:4px} .dots i{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.3} .dots i.on{opacity:1}
+.cn{position:absolute;top:8px;right:8px;padding:0 7px;border-radius:99px;background:var(--bg);color:var(--ink);font-size:11px;font-weight:600;line-height:18px}
+.tall{position:relative;align-self:center;width:200px;max-width:100%;border-radius:14px;overflow:hidden} .tall .art{border-radius:14px}
+.ov{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:2px;padding:28px 12px 20px;font-size:11.5px;color:#fff;background:linear-gradient(transparent,rgba(20,14,34,.82));pointer-events:none} .ov .mu{opacity:.8}
+.ring{position:absolute;right:10px;bottom:10px;padding:0 8px;border-radius:99px;background:var(--bg);color:var(--ink);font-size:11px;font-weight:600;line-height:20px;box-shadow:0 0 0 2px var(--orange)}
+.yt{position:relative} .yt .ln{position:absolute;inset:0;display:grid;place-items:center;padding:10cqw;text-align:center;overflow-wrap:anywhere;text-wrap:balance;font:600 9cqw/1.2 var(--display);opacity:0;animation:yt 9s infinite} .yt .ln:nth-child(2){animation-delay:3s} .yt .ln:nth-child(3){animation-delay:6s}
+@keyframes yt{0%{opacity:0;transform:translateY(8px)}4%,30%{opacity:1;transform:none}33.3%,100%{opacity:0}}
+.ytbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:color-mix(in srgb,currentColor 18%,transparent)} .ytbar i{display:block;height:100%;background:currentColor;animation:ytb 9s linear infinite} @keyframes ytb{from{width:0}to{width:100%}}
+.pin{align-self:center;width:190px;max-width:100%}
+.pick{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;font-weight:500;color:var(--faint)} .pick select{max-width:70%;min-height:30px;padding:0 8px;border:1px solid var(--line-2);border-radius:6px;background:var(--bg);color:var(--ink);font:400 13px var(--body)}
+.bubble{display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:12px 12px 12px 4px;background:var(--bg)} .bubble p{padding:0 4px} .time{align-self:flex-end;padding:0 4px;font-size:11px;color:var(--faint)}
+.embed{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:6px;border-left:3px solid var(--plum);background:var(--bg)} .appb{padding:0 5px;border-radius:4px;background:var(--plum);color:#fff;font-size:10px;vertical-align:middle}
+.notes{padding-left:16px;display:grid;gap:4px;font-size:12.5px;color:var(--muted)}
+
+/* ---- channels ---- */
+.chgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.ch{display:flex;align-items:center;gap:12px;min-width:0;padding:14px;cursor:pointer;transition:background .12s} .ch:hover{background:var(--soft)}
+.ch>div{flex:1;min-width:0} .ch b{display:block;font-weight:600} .ch div span{display:block;font-size:12.5px;color:var(--muted)} .ch.on .mono{background:var(--card-teal);color:var(--on-teal)}
+.chv{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px;align-items:start}
+.does{padding:16px;border-radius:var(--r2)} .does b{display:block;margin-bottom:4px;font-weight:600}
+
+/* ---- studio ---- */
+.week{display:grid;gap:8px;max-width:960px}
+.wk{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:20px;align-items:center;padding:16px 20px} .wk.rest{background:var(--soft);box-shadow:none}
+.wd b{display:block;font-size:15px;font-weight:600} .wd span{font-size:12.5px;color:var(--muted)} .wb{display:flex;flex-direction:column;gap:6px;min-width:0} .wb p{font-size:13px}
+.gd{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.mk{display:grid;grid-template-columns:minmax(260px,320px) minmax(0,1fr);gap:32px;align-items:start}
+.lib{display:flex;flex-direction:column;gap:6px;min-width:0} .gl{margin:12px 0 0}
+.mat{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:var(--r1);font-size:13.5px;line-height:1.4} .mat:hover{background:var(--soft)} .mat small{display:block;font-size:11.5px;color:var(--faint)}
+.mat[aria-pressed="true"]{background:var(--card-plum);color:var(--on-plum);box-shadow:none} .mat[aria-pressed="true"] small{color:inherit;opacity:.7}
+.ord{flex:none;display:grid;place-items:center;width:20px;height:20px;margin-top:1px;border-radius:50%;background:var(--soft);color:var(--faint);font-size:11px;font-weight:600} .mat[aria-pressed="true"] .ord{background:var(--on-plum);color:var(--card-plum)}
+.stage{display:flex;flex-direction:column;gap:20px;min-width:0}
+.fmts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px} .fm{min-width:0;padding:12px;border-radius:var(--r1);box-shadow:inset 0 0 0 1px var(--line-2)} .fm b{display:block;font-weight:600} .fm span{display:block;font-size:12.5px;color:var(--muted)}
+.fm[aria-pressed="true"]{background:var(--btn-bg);color:var(--btn-fg);box-shadow:none} .fm[aria-pressed="true"] span{color:inherit;opacity:.7}
+.ctl{display:flex;flex-wrap:wrap;gap:16px 40px}
+.doc{display:flex;flex-direction:column;gap:12px;min-width:0;padding:28px} .dh{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin-top:16px;font-size:16px} .dh:first-child{margin-top:0} .dh span{font:400 12.5px var(--body);letter-spacing:0}
+.shots{display:grid;gap:8px} .shot{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;align-items:start;padding:12px;border-radius:var(--r1);background:var(--soft)} .th .art{border-radius:6px}
+.sd{display:flex;flex-direction:column;gap:8px;min-width:0;font-size:13.5px} .st{display:flex;align-items:baseline;gap:10px} .st span{font-size:12.5px;color:var(--faint)} .st b{font-weight:600} .sd dl{display:grid;grid-template-columns:80px minmax(0,1fr);gap:6px 12px}
+.ck{list-style:none;padding:0} .ck li{position:relative;padding-left:26px} .ck li::before{content:"";position:absolute;left:0;top:3px;width:14px;height:14px;border-radius:4px;box-shadow:inset 0 0 0 1.5px var(--line-2)}
+.mslots{display:flex;flex-wrap:wrap;gap:12px} .ms{display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:128px}
+.mt{display:grid;place-items:center;width:128px;min-height:128px;overflow:hidden;border-radius:var(--r1);border:1px dashed var(--line-2);background:var(--soft);text-align:center;font-size:12.5px} .mt:has(img),.mt:has(video),.mt:has(.art){border-style:solid;border-color:var(--line)}
+.mt img,.mt video{display:block;width:100%} .mt .art{border-radius:0} .mt>span{padding:10px}
+.smp{position:relative;width:100%} .play{position:absolute;inset:0;margin:auto;width:32px;height:32px;border-radius:50%;background:var(--bg);box-shadow:var(--shadow)} .play::after{content:"";position:absolute;left:12px;top:9px;border-left:11px solid var(--ink);border-top:7px solid transparent;border-bottom:7px solid transparent}
+
+.chip.who{display:inline-flex;align-items:center;gap:6px} .chip.who span{font-size:12px;font-weight:400;opacity:.7} .chip.add{box-shadow:inset 0 0 0 1px var(--line-2);border-style:dashed;color:var(--ink)}
+.addp{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px} .addp input{min-height:30px;padding:0 10px;border:1px solid var(--line-2);border-radius:var(--r1);background:var(--bg);color:var(--ink);font:400 13px var(--body);min-width:0;flex:1 1 140px}
+/* ---- insights, landing pages, report ---- */
+.pers{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.per{display:flex;flex-direction:column;min-width:0;overflow:hidden} .perh{display:flex;flex-direction:column;gap:6px;padding:20px} .perh h3{font-size:20px;letter-spacing:-.02em}
+.perh .lab,.lph .lab,.reph .lab{font-size:12px;font-weight:500;opacity:.8}
+.perb{display:flex;flex-direction:column;gap:16px;flex:1;padding:20px} .perb>div{display:flex;flex-direction:column;gap:6px} .perb .cl{margin:0} .perb>.btn{margin-top:auto}
+.pq{font-size:13.5px} .pw{display:grid!important;grid-template-columns:1fr 1fr;gap:16px!important;font-size:13.5px} .pw>div{display:flex;flex-direction:column;gap:6px}
+.hooks>div{font-size:15px;font-weight:500}
+.wrs{display:grid;gap:12px;max-width:960px} .wr{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:24px;align-items:center;padding:20px}
+.wrl{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0} .wrl h3{font-size:20px;letter-spacing:-.02em} .wrl .cl{margin:0} .wrl .cl+h3,.wrl .cl+p{margin-bottom:8px} .wrl .btn{margin-top:4px}
+.lpw{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:start}
+.lp{min-width:0;overflow:hidden} .lpbar{display:flex;align-items:center;gap:6px;padding:10px 14px;background:var(--soft);font-size:12px;color:var(--faint)} .lpbar i{width:8px;height:8px;border-radius:50%;background:var(--line-2)} .lpbar span{margin-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lph{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:32px 28px} .lph h3{font-size:clamp(22px,2.8vw,30px);line-height:1.12;letter-spacing:-.02em}
+.lpb{display:flex;flex-direction:column;gap:14px;padding:24px 28px} .lpq{display:flex;flex-direction:column;gap:2px;padding-bottom:12px;border-bottom:1px solid var(--line);font-size:13.5px} .lpq b{font-weight:600} .lpq span{font-size:12px}
+.lpf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px;border-radius:var(--r1);background:var(--panel)} .lpf b{display:block;font-weight:600} .lpf div span{font-size:12.5px;color:var(--muted)}
+.rep{max-width:860px;overflow:hidden} .reph{display:flex;flex-direction:column;gap:8px;padding:32px} .reph h2{font-size:clamp(24px,3.2vw,32px);letter-spacing:-.02em;line-height:1.1}
+.repb{display:flex;flex-direction:column;gap:16px;padding:28px 32px} .repb .two>div{gap:10px} .repb .dh{margin-top:8px}
+.repc{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:20px;border-radius:var(--r2);background:var(--card-teal);color:var(--on-teal)} .repc>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pitch{display:flex;flex-direction:column;gap:12px;max-width:760px} .pitch h2{margin-top:16px} .pitch p,.pitch ul{max-width:68ch} .pitch ul{padding-left:18px;display:grid;gap:6px}
+
+/* ---- narrower screens ---- */
+@media (max-width:1180px){.app{grid-template-columns:232px minmax(0,1fr)}.app.wide{grid-template-columns:232px minmax(0,1fr)}.side{grid-column:1/-1;position:static;max-height:none}}
+@media (max-width:900px){.chv,.mk,.lpw,.wr{grid-template-columns:1fr}.wrp{max-width:240px}.alert{grid-template-columns:auto minmax(0,1fr)}.alert .btn{grid-column:1/-1;justify-self:start}.fmts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){
+  .tiles.t3,.tiles.t3:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .intro{grid-template-columns:1fr;gap:32px;padding-block:24px 40px}
+  .how,.cards,.two,.rev,.tcols{grid-template-columns:1fr}
+  .app,.app.wide{display:block;padding:0;min-height:0}
+  .ddm{top:calc(100% + 6px);bottom:auto} .side{max-height:none}
+  .rail{position:static;max-height:none;overflow:visible;margin:0;gap:12px;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .rail .logo{padding:0} .who,.navlab{display:none}
+  nav{display:flex;gap:2px;overflow-x:auto} nav button{flex:none}
+  .main,.side{border-radius:0;box-shadow:0 1px 0 var(--line),0 -1px 0 var(--line);padding-block:24px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .big{min-height:0} .wk{grid-template-columns:1fr;gap:10px} .doc{padding:16px} .dir,.sd dl{grid-template-columns:1fr;gap:2px 0} .dir dd,.sd dd{margin-bottom:8px}
+  .lph,.lpb,.reph,.repb{padding-left:16px;padding-right:16px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.yt .ln:first-child{opacity:1}}
+</style>
+
+</head>
+<body>
+<div class="simbar"><button id="restart" type="button">Start over</button><span class="num">Version 30</span></div>
+<div id="root"></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+const CH=[["googlebusiness","Google Business","G"],["instagram","Instagram","Ig"],["facebook","Facebook","Fb"],["tiktok","TikTok","Tk"],["youtube","YouTube","Yt"],["twitter","X","X"],["threads","Threads","Th"],["linkedin","LinkedIn","In"],["pinterest","Pinterest","Pi"],["bluesky","Bluesky","Bs"],["reddit","Reddit","Rd"],["snapchat","Snapchat","Sc"],["telegram","Telegram","Tg"],["discord","Discord","Dc"],["slack","Slack","Sl"]];
+const CHN=Object.fromEntries(CH.map(c=>[c[0],c[1]]));
+const PERSONAS={
+maya:{label:"Maya",kind:"Independent strength gym",story:"Few reviews answered, real complaints piling up. Needs her reputation fixed first.",
+ name:"Kiln Street Gym",owner:"Maya",ini:"KG",tint:"teal",place:"Kiln Street 14",total:48,answered:39,rating:4.3,strength:"Coaches are your most praised strength",
+ start:CH.map(c=>c[0]),yesterday:"Hannah B.",handle:"kilnstreetgym",invite:"Come and train with us at Kiln Street.",coach:"Leo",email:"maya@kilnstreetgym.example",vq:"Is the beginner class really OK for someone who has never lifted?",vr:{coach:"Hi Alex! Absolutely. Half the group started from zero, and we'll be right beside you the whole way. Come and say hi on Monday. Maya",pro:"Thank you for your question. Yes, the class is designed for complete beginners and no experience is required. You are welcome to book a first session on our website.",hype:"YES!! 🙌 Total beginners are our FAVOURITE!! Monday 7am, bring water and big energy 💪🔥",calm:"Yes, it is. There is no rush and nothing to prove. Come as you are, and we will start slowly together.",straight:"Yes. Never lifted is exactly who it's for. Worst case, you get stronger. Maya"},vdef:{pick:"straight",price:null,site:"kilnstreetgym.example",siteRows:[["Prices","From €49 a month · Beginner course €90","Website"],["Classes","Beginner Strength, Saturday Open Session, Deadlift Club","Website"]],
+  know:[["Business","Kiln Street Gym · Gym","Google listing"],["Address","Kiln Street 14","Google listing"],["Description","Independent strength gym with small beginner classes and one-to-one coaching.","Google listing"],["Services","Strength training, small classes, personal training","Google listing"],["Open","Mon to Fri 6am to 10pm · Sat and Sun 8am to 6pm","Google listing"],["Amenities","Showers, free parking","Google listing"],["Reviewers mention","Being a beginner (11) · evenings (8) · an injury (6)","48 reviews"]],
+  ev:{"Strength training":"listed","Small classes":"listed","Personal training":"listed","Beginners":"11 reviews","After-work regulars":"8 reviews","Returning from injury":"6 reviews","Kiln Street":"your address","Beginner Strength":"9 reviews","Saturday Open Session":"5 reviews","Deadlift Club":"website"},priceOpts:["Under €30 a month","€30 to €60","€60 to €100","Over €100"],
+  opts:{offer:["Strength training","Small classes","Personal training","Open gym","Nutrition coaching","Physio"],serve:["Beginners","After-work regulars","Returning from injury","Competitive lifters","Over 50s","Students"],areas:["Kiln Street","Canal Quarter","Old Town","Riverside","Station side"],always:["Beginner Strength","Saturday Open Session","Kiln Street","coach","programme"],never:["shred","beast mode","no excuses","grind","burn"]},
+  sel:{offer:["Strength training","Small classes","Personal training"],serve:["Beginners","After-work regulars","Returning from injury"],areas:["Kiln Street"],always:["Beginner Strength","Saturday Open Session"],never:[]}},ins:{alert:{t:"Mentions of a broken cable machine tripled this week",w:[1,1,1,3],d:"Three reviews in seven days. It was one a week before that."},
+  people:[{n:"The intimidated starter",tint:"plum",ev:[[11,"reviews mention being a beginner"],[7,"use the word “intimidating”"]],q:["“Barely able to do a push-up in September.”","“I expected to feel stupid. Nobody made me feel that.”"],words:["intimidating","barely do a push-up","finally consistent"],worry:"I'm not fit enough to join a gym.",love:"Coaches who start from zero",head:"Never lifted before? That is who our Monday class is for.",faq:[1,2],free:1},
+   {n:"The comeback lifter",tint:"teal",ev:[[6,"reviews mention an injury"],[4,"say “never rushed”"]],q:["“Coach Nadia rebuilt my programme around my knee.”","“Never once felt rushed.”"],words:["after my knee","rebuilt my programme","never rushed"],worry:"Will I get hurt again?",love:"A programme built around the injury",head:"Coming back from an injury? We rebuild the programme around it.",faq:[1,3],free:1},
+   {n:"The after-work regular",tint:"orange",ev:[[8,"reviews mention evenings or 6pm"],[5,"say “packed”"]],q:["“Would be 5 stars if evenings weren't so packed.”","“Waited 15 minutes for a squat rack.”"],words:["6pm","packed","after work"],worry:"Too crowded at 6pm.",love:"Great coaching and programming",head:"Train after work without the queue. Here are our quiet hours.",faq:[0,3],free:0}],
+  words:[["know your name",9],["intimidating",7],["packed",5],["finally consistent",5],["never rushed",4]],
+  hooks:["Gyms are intimidating. Ours has a class for exactly that.","“Finally consistent.” Five members used those exact words.","They know your name here."],avoid:["Unlock your potential","State-of-the-art facility","Transform your body"],
+  worries:[["Too crowded at 6pm",8,"reviews","Come between 2 and 4pm, or after 7:30pm. We post the quiet hours every week."],["I'm not fit enough to start",7,"reviews and comments","Our beginner class starts from zero. Half the group had never lifted before."],["Will I get hurt again?",6,"reviews","A coach rebuilds your programme around the injury before you lift anything."]],
+  qs:[["Is there parking?",9,"comments"],["Do I need experience?",7,"comments and messages"],["What time is the beginner class?",6,"comments"],["Can I freeze my membership?",4,"messages"],["What should I eat before training?",12,"comments and messages"]],
+  qa:["Yes, free parking behind the building.","No. The beginner class starts from zero.","Mondays and Thursdays at 7am.","Yes, for up to two months a year."],
+  free:[["What to eat before and after training","12 people asked what to eat around a session","A one-page guide, sent in exchange for an email address."],["Your first four weeks in the gym","7 people asked whether they need experience","A printable starter plan, sent by email."]]},
+ hookshot:"a barbell leaving the floor, chalk on hands, the door swinging open",voice:"Direct and warm, a little dry. Short sentences. Talks like a coach who knows your name. Signs off as Maya.",deftags:["kilnstreetgym","strengthtraining"],k:1,data:{faq:[["What time is the beginner class?","Mondays and Thursdays at 7am. You can join any week.","Instagram comment"],["Is there parking?","Yes, free parking behind the building.","Facebook comment"],["Can I freeze my membership?","Yes, for up to two months a year. Ask at the front desk.","Private message"]],past:[["Saturday crew, 8am. Still room for two.","3 days ago"],["New chalk buckets have arrived.","1 week ago"],["Leo's beginner class, week one.","2 weeks ago"]],kw:[["gym near me",410],["strength training",260],["personal trainer",190],["kiln street gym",150],["beginner weightlifting",90]],
+  tagged:["Tagged in a photo: “First pull-up, finally”","Tagged in a reel: “Saturday crew”"],visitor:["“Are you open on the bank holiday?”","“Thank you Leo for today's session!”"],
+  jobs:[["Healthcare",24],["Technology",21],["Education",17],["Trades",15],["Other",23]],
+  xq:"gym recommendations nearby",xs:[["Any gym around here where you don't queue for a rack at 6pm?","2 days ago","We hear that a lot. At Kiln Street the quiet hours are 2 to 4pm and after 7:30pm, and we post them every week. You're welcome to come and try a session. Maya, Kiln Street Gym"],["Looking for a beginner-friendly strength class. Recommendations?","4 days ago","Our beginner strength class is kept small and starts again Monday at 7am. Happy to answer any questions here. Maya, Kiln Street Gym"],["Just moved to the area, need a gym with actual coaches.","5 days ago","Welcome to the area. Our coaches know every member by name. Drop in any time for a look around. Maya, Kiln Street Gym"]],
+  members:86,dch:["#announcements","#training-log","#wins"],dev:[["Sat 21 Nov","Saturday open session"],["Sun 29 Nov","Deadlift workshop"]],pin:"Quiet hours this week: 2 to 4pm, and after 7:30pm.",
+  team:[["Leo","Coach, beginners"],["Nadia","Coach, injury recovery"],["Sam","Front desk"]],
+  comments:["“What time is the beginner class?”","“Is there parking?”","“Tagging my brother, he needs this.”"],messages:["“Hi, how much is a monthly membership?”","“Can I freeze my membership for August?”"],mention:"“Great session at Kiln Street Gym this morning.”",fbrev:["Recommends · “Friendly and never intimidating.”","Recommends · “Coaches who actually watch your form.”"]},
+ postOf:{2:"a",6:"b",8:"d"},link:"kilnstreet.example/book",boards:["Member stories","Training tips"],
+ hours:[35,55,50,35,30,30,55,45,20,18,22,70,100,85,24,22],
+ reviews:[
+ {id:1,who:"Daniel R.",stars:2,when:"2 days ago",tags:["Peak-hour crowding","Coaches"],
+  text:"Love the coaches but the 6pm slot is impossible. Waited 15 minutes for a squat rack twice this week.",
+  warm:"Daniel, thank you for saying this plainly. You're right, 6pm has been too full and waiting 15 minutes for a rack isn't the session you pay for. A second squat rack goes onto the free-weights floor on Monday, and after 7:30pm the floor is much quieter if your schedule allows. Glad the coaches are looking after you. Ask for me next time you're in and tell me if it's better. Maya",
+  short:"Thanks Daniel. 6pm has been too full. A second squat rack arrives Monday, and after 7:30pm it's much quieter. Tell me if it improves. Maya",
+  check:"Check first: a second squat rack on Monday."},
+ {id:2,who:"Priya S.",stars:5,when:"3 days ago",tags:["Coaches"],
+  text:"Joined in September barely able to do a push-up. Coach Leo's beginner strength class changed that. Did my first unassisted pull-up last week!",
+  warm:"Priya, a first unassisted pull-up in two months is serious work, and it was all yours. Leo is going to be very proud reading this. Thank you for sharing it. See you in class. Maya",
+  short:"A pull-up in two months! That was all you, Priya. Leo will love this. Thank you. Maya"},
+ {id:3,who:"Tom H.",stars:1,when:"5 days ago",tags:["Cancelling membership"],
+  text:"Tried to cancel my membership and was told I had to come in person and fill in a form. It's 2026.",
+  warm:"Tom, you're right and I'm sorry for the hassle. Nobody should have to come in to cancel. Send your name to the address on our profile and I'll cancel it myself today, with nothing more for you to fill in. We're changing the process so this doesn't happen to the next person. Maya",
+  short:"You're right, Tom, and I'm sorry. Message us through our profile and I'll cancel it today, no form. We're changing the process. Maya",
+  check:"Check first: cancelling by message, same day."},
+ {id:4,who:"Aisha K.",stars:5,when:"1 week ago",tags:["Cleanliness","Community"],
+  text:"Cleanest gym I've been a member of. Showers are spotless even at closing time and the staff actually know your name.",
+  warm:"Aisha, the closing team will be thrilled. They take real pride in those showers. And of course we know your name, you're part of the place. Thank you for this. Maya",
+  short:"The closing team will love this, Aisha. Thank you for noticing their work. Maya"},
+ {id:5,who:"Marc D.",stars:3,when:"1 week ago",tags:["Broken equipment"],
+  text:"Good gym, fair price. But the cable machine by the mirrors has been out of order for three weeks now.",
+  warm:"Marc, three weeks is too long and you're right to call it out. The replacement part for the cable machine is on order and I'll put a dated note on the machine so everyone knows when it's back. Thanks for the fair review and for your patience. Maya",
+  short:"Three weeks is too long, Marc. The part is on order and I'll post the return date on the machine. Thank you. Maya",
+  check:"Check first: the replacement part is on order."},
+ {id:6,who:"Sofia L.",stars:5,when:"2 weeks ago",tags:["Community"],
+  text:"The Saturday morning group is the reason I get out of bed. Came for the weights, stayed for the people.",
+  warm:"Sofia, \"came for the weights, stayed for the people\" might end up on our wall. Saturday mornings wouldn't be the same without you. Thank you. Maya",
+  short:"That line is going on our wall, Sofia. See you Saturday. Maya"},
+ {id:7,who:"Ben W.",stars:4,when:"2 weeks ago",tags:["Coaches","Peak-hour crowding"],
+  text:"Great coaching and programming. Would be 5 stars if evenings weren't so packed.",
+  warm:"Ben, thank you, and fair point on the evenings. We're working on the peak-hour squeeze right now. If you can come before 5pm or after 7:30pm you'll have a lot more room. I hope we earn that fifth star. Maya",
+  short:"Thanks Ben. Fair point on evenings, we're working on it. Before 5pm or after 7:30pm is much calmer. Maya"},
+ {id:8,who:"Elena M.",stars:5,when:"3 weeks ago",tags:["Coaches"],
+  text:"Came back after a knee injury and coach Nadia rebuilt my programme around it. Never once felt rushed.",
+  warm:"Elena, coming back from an injury takes patience, and you've shown plenty. Nadia will be so glad to read this. Thank you for trusting us with your recovery. Maya",
+  short:"Thank you, Elena. Nadia will be glad to read this. Keep going. Maya"},
+ {id:9,who:"Jon P.",stars:2,when:"3 weeks ago",tags:["Broken equipment"],
+  text:"Two treadmills broken, and the app for booking classes logs me out every time.",
+  warm:"Jon, thank you for flagging both. The two treadmills are booked for repair this week. The booking app logging you out is new to me, so I've raised it with the provider. Until it's fixed, the front desk can book any class for you in ten seconds. Maya",
+  short:"Thanks Jon. The treadmills are booked for repair this week, and I've raised the app problem with the provider. Maya",
+  check:"Check first: treadmill repair this week."}],
+ praise:[{name:"Coaches who know you",n:21,q:"Never once felt rushed."},{name:"The community",n:14,q:"Came for the weights, stayed for the people."},{name:"A clean gym",n:9,q:"Showers are spotless even at closing time."}],
+ complaints:[{name:"Crowded at peak hours",n:8,q:"Waited 15 minutes for a squat rack.",fix:"Post your quiet hours every week so members can choose them."},{name:"Equipment out of order",n:5,q:"Out of order for three weeks now.",fix:"Put a return date on every broken machine."},{name:"Hard to cancel",n:3,q:"Told I had to come in person and fill in a form.",fix:"Accept cancellations by message."}],
+ posts:[
+ {id:"a",kind:"quote",cls:"c-plum",quote:"Barely able to do a push-up in September. First unassisted pull-up last week.",
+  cap:"Two months. One pull-up. This is what the beginner strength class is for. New group starts Monday at 7am.",
+  short:"Two months, one pull-up. Our beginner strength class starts again Monday at 7am.",
+  title:"From zero push-ups to a first pull-up in two months",
+  pro:"One of our members joined in September unable to do a push-up. Last week she did her first unassisted pull-up.\n\nResults like this come from patient coaching and a programme built for beginners, which is why we keep those classes small. The next group starts Monday.",
+  team:"Leo, a member just credited your beginner class for her first pull-up. It goes out as a post on Monday. Well done.",
+  tags:["beginnerstrength","strengthtraining","firstpullup"],cta:"Book",slot:{day:"Mon 16 Nov",time:"18:00"}},
+ {id:"b",kind:"quote",cls:"c-orange",quote:"Came for the weights, stayed for the people.",
+  cap:"Saturday mornings at Kiln Street. Bring a friend this week, their first session is on us.",
+  short:"Saturday mornings at Kiln Street. Bring a friend, their first session is on us.",
+  title:"Came for the weights, stayed for the people",
+  pro:"Ask our members why they stay and equipment rarely comes up. People do.\n\nThe Saturday morning group has become the centre of our gym. This week, members can bring a friend for free.",
+  team:"The Saturday crew got a lovely review: \"Came for the weights, stayed for the people.\" Thank you to everyone who opens up on Saturdays.",
+  tags:["gymcommunity","saturdaysession","trainwithfriends"],cta:"Book",check:"Check first: a free first session for a friend.",slot:{day:"Wed 18 Nov",time:"12:00"}},
+ {id:"c",kind:"hours",cls:"c-teal",big:"Quietest hours this week",sub:"2pm to 4pm, and after 7:30pm",from:"Made from your top complaint: crowded at peak hours",
+  cap:"6pm is our busiest hour. If you can, come between 2pm and 4pm or after 7:30pm: plenty of free racks.",
+  short:"6pm is our busiest hour. For free racks, come 2 to 4pm or after 7:30pm.",
+  title:"The quietest hours to train this week",
+  pro:"Eight of our members told us evenings feel too crowded. We listened.\n\nWe now publish our quietest hours every week so members can plan around the rush. This week: 2pm to 4pm, and after 7:30pm.",
+  team:"Heads up: we now post quiet hours every week. If members ask, 2 to 4pm and after 7:30pm are the calm slots.",
+  tags:["gymtips","quiethours"],cta:"Learn more",slot:{day:"Fri 20 Nov",time:"08:00"}},
+ {id:"d",kind:"spotlight",cls:"c-plum",big:"Coach Nadia",quote:"She rebuilt my programme around my knee. Never once felt rushed.",
+  cap:"Coming back from an injury? Nadia builds the programme around you. Book a free 20-minute assessment.",
+  short:"Coming back from an injury? Coach Nadia builds the programme around you.",
+  title:"Meet Coach Nadia: training around an injury",
+  pro:"A member returning from a knee injury wrote that Coach Nadia rebuilt her programme around it and never rushed her.\n\nThat is the standard we hold ourselves to. If you are coming back from an injury, start with a free 20-minute assessment.",
+  team:"Nadia, a member wrote that you rebuilt her programme around her knee and never rushed her. We'd like to feature you next Monday. OK with you?",
+  tags:["injuryrecovery","personaltraining"],cta:"Book",check:"Confirm Nadia is happy to be named, and the free assessment.",slot:{day:"Mon 23 Nov",time:"18:00"}},
+ {id:"e",kind:"stat",cls:"c-orange",big:"21 of 48",sub:"Google reviews praise our coaches",
+  cap:"Nearly half of our Google reviews mention the coaches. Come and meet them.",
+  short:"21 of our 48 Google reviews praise the coaches. Come and meet them.",
+  title:"Why members talk about our coaches",
+  pro:"We read all 48 of our Google reviews. 21 of them praise our coaches, more than any other topic.\n\nEquipment can be bought. A team that knows every member by name takes years to build.",
+  team:"Team: 21 of our 48 Google reviews praise you, more than anything else about the gym. Thank you.",
+  tags:["coaching","strengthgym"],cta:"Learn more",slot:{day:"Wed 25 Nov",time:"12:00"}}]}
+};
+
+const quick=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let S,P,T;
+function fresh(k){const p=PERSONAS[k];return {filter:"needs",replies:{},tone:{},text:{},posts:{},off:{},log:[],newest:null,conn:new Set(p.start),slide:{},sub:{},board:p.boards[0],open:null,group:"all",chan:"googlebusiness",xr:{},made:[],ins:{tab:"topics",p:0},people:[],voice:{site:null,step:0,pick:p.vdef.pick,price:p.vdef.price,opts:JSON.parse(JSON.stringify(p.vdef.opts)),sel:JSON.parse(JSON.stringify(p.vdef.sel)),file:null},pub:{},mk:{media:{},done:null,tab:"week",who:"owner",sel:["q0","r0"],fmt:"video",color:"mix",len:15,pace:"calm",t:0,paused:quick,cap:null,saved:null}};}
+function reset(){S={stage:"intro",view:"today",cur:"maya",inbox:true,dd:false,per:{maya:fresh("maya")}};use();}
+function use(){P=PERSONAS[S.cur];T=S.per[S.cur];}
+reset();
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const waiting=()=>P.reviews.filter(r=>!T.replies[r.id]);
+const draftOf=r=>T.text[r.id]??r[T.tone[r.id]||"short"];
+const stars=n=>"★".repeat(n)+"<s>"+"★".repeat(5-n)+"</s>";
+const rate=()=>Math.round((P.answered+Object.keys(T.replies).length)/P.total*100);
+const postsLeft=()=>AP().filter(p=>!T.posts[p.id]);
+const chosen=p=>CH.map(c=>c[0]).filter(c=>T.conn.has(c)&&!(T.off[p.id]&&T.off[p.id].has(c))&&ready(c,p));
+let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600);}
+const LOGO=`<div class="logo"><i><span style="height:10px;background:var(--teal)"></span><span style="height:16px;background:var(--orange)"></span><span style="height:22px;background:var(--plum)"></span></i>Spotter</div>`;
+const IC={ins:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.2a3.2 3.2 0 0 1 0 5.6M21 20c0-2.6-1.6-4.8-4-5.6"/>',report:'<path d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6"/>',make:'<path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8zM19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',today:'<path d="M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',reviews:'<path d="M4 5h16v11H9l-5 4z"/>',themes:'<path d="M5 20V10M12 20V4M19 20v-7"/>',posts:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/>',channels:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.9 7.6-3.8M8.2 13.1l7.6 3.8"/>',pitch:'<path d="M12 3v3M5 9a7 7 0 1 1 10 6v3H9v-3a7 7 0 0 1-4-6zM9 21h6"/>'};
+const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+const ava=(cls="")=>`<span class="ava ${cls}" style="background:var(--card-${P.tint});color:var(--on-${P.tint})">${P.ini}</span>`;
+
+function switcher(){}
+
+/* ---------- intro ---------- */
+const VOICES=[["coach","Friendly coach","Warm, encouraging, uses first names"],["pro","Professional","Clear, polite, no slang"],["hype","Hype","High energy, emojis, exclamation marks"],["calm","Calm studio","Soft and mindful, unhurried"],["straight","Straight talker","Short, direct, a bit of humour"]];
+const voiceText=()=>{const v=VOICES.find(x=>x[0]===T.voice.pick)||VOICES[0];return `${v[1]}. ${v[2]}. Signs off as ${P.owner}.`;};
+const clean=v=>v.replace(/[<>&"`$]/g,"").trim();
+function voiceStep(dots){const V=T.voice,s=V.step,last=4,D=P.vdef;
+  const group=(g,q,hint,add)=>`<div class="wzg"><h3>${q}</h3><p class="wzsrc">${hint}</p><div class="chips">${V.opts[g].map(w=>`<button class="chip lg" type="button" data-vtog="${g}" data-w="${esc(w)}" aria-pressed="${V.sel[g].includes(w)}">${esc(w)}${D.ev[w]?`<span class="evd">${D.ev[w]}</span>`:""}</button>`).join("")}${add?`<label class="vh" for="vadd-${g}">Add your own</label><input class="wzadd" id="vadd-${g}" data-vadd="${g}" placeholder="+ Add your own" maxlength="30">`:""}</div></div>`;
+  let body;
+  if(s===0)body=`<div class="wzg"><h3>Is this you?</h3><p class="wzsrc">Read from your Google listing and your ${P.total} reviews. Nothing typed by you yet.</p>
+     <dl class="know">${D.know.concat(V.site==="done"?D.siteRows:[]).map(k=>`<dt>${k[0]}</dt><dd>${k[1]}<span class="pill${k[2]==="Website"?" good":""}">${k[2]}</span></dd>`).join("")}</dl>
+     ${V.site==="done"?"":`<div class="siteask"><p><b>Missing: prices and class names.</b> Your listing links to ${D.site}.</p><button class="btn sm ghost" type="button" data-a="readsite" ${V.site==="reading"?"disabled":""}>${V.site==="reading"?"Reading…":"Read my website"}</button></div>`}</div>`;
+  else if(s===1)body=group("offer","What do you offer?","The services on your Google listing.")+group("serve","Who comes to you?","How reviewers describe themselves.");
+  else if(s===2)body=`<div class="wzg"><h3>Roughly what does it cost?</h3><p class="wzsrc">${V.site==="done"?"Your website says: from €49 a month.":"Your listing shows no prices, so pick one."}</p><div class="chips">${D.priceOpts.map(w=>`<button class="chip lg" type="button" data-vprice="${w}" aria-pressed="${V.price===w}">${w}</button>`).join("")}</div></div>`+group("areas","Where do your members live?","Your address is on Kiln Street. Add the areas around it.");
+  else if(s===3){const v=VOICES.find(x=>x[0]===V.pick);
+    body=`<div class="wzg"><h3>How should Spotter sound?</h3><p class="wzsrc">Tap a voice to hear the difference.</p><div class="chips" role="radiogroup" aria-label="Voice">${VOICES.map(x=>`<button class="chip lg" type="button" role="radio" aria-checked="${V.pick===x[0]}" aria-pressed="${V.pick===x[0]}" data-vpick="${x[0]}">${x[1]}</button>`).join("")}</div>
+     <div class="chat"><div class="bub in"><span>A comment</span>${P.vq}</div><div class="bub out"><span>${v[1]} · ${v[2].toLowerCase()}</span>${P.vr[V.pick]}</div></div>
+     <div class="acts"><span class="muted">Have a tone of voice guide?</span><label class="skipb" for="vfile">Upload it</label><input class="vh" type="file" id="vfile" data-vfile="1" accept=".pdf,.doc,.docx,.txt,.md"><button class="skipb" type="button" data-a="vpaste">${V.paste?"Hide the box":"Paste it"}</button>${V.file?`<span class="pill good">${esc(V.file)}</span>`:""}${V.guide&&!V.paste?`<span class="pill good">Guide pasted</span>`:""}</div>
+     ${V.paste?`<label class="vh" for="vguide">Tone of voice guide</label><textarea class="wzta" id="vguide" data-vguide="1" rows="4" placeholder="Paste your guide here">${esc(V.guide||"")}</textarea>`:""}</div>`;}
+  else body=group("always","Words to always use","Names that keep appearing in your reviews.",true)+group("never","Words to avoid","Nothing found for this. Tap any you want left out.",true);
+  return `<section class="intro one"><div class="connect wz">${LOGO}${dots}
+   <div class="wzbar" aria-label="Step ${s+1} of ${last+1}">${[0,1,2,3,4].map(i=>`<i class="${i<=s?"on":""}"></i>`).join("")}</div>
+   ${body}
+   <div class="acts wzfoot">${s>0?`<button class="btn ghost" type="button" data-a="vback">Back</button>`:""}<button class="btn" type="button" data-a="vnext">${s===0?"Yes, that's us":s===last?"Finish":"Next"}</button><button class="skip" type="button" data-a="voice-ok">Skip</button></div></div></section>`;}
+function intro(){
+  const stp=["Sign up","Zernio","Business","Channels"],at={intro:0,zernio:1,voice:2,found:3,loading:3}[S.stage];
+  const dots=`<ol class="stp">${stp.map((t,i)=>`<li class="${i<at?"done":i===at?"on":""}"><span>${i<at?"✓":i+1}</span>${t}</li>`).join("")}</ol>`;
+  if(S.stage==="voice")return voiceStep(dots);
+  let card;
+  if(S.stage==="intro")card=`${dots}<h2>Create your account</h2><p class="muted">Two minutes to your first drafted replies.</p>
+    <form id="signup" class="frm" novalidate><label for="su-biz">Business name<input id="su-biz" value="${esc(P.name)}"></label><label for="su-name">Your name<input id="su-name" value="${esc(P.owner)}"></label><label for="su-mail">Work email<input id="su-mail" type="email" value="${P.email}"></label>
+    <button class="btn" data-a="signup" type="button">Create account</button></form>
+    <button class="skip" data-a="enter" type="button">Skip to the dashboard</button>`;
+  else if(S.stage==="zernio")card=`${dots}<h2>Connect Zernio</h2><p class="muted">It links your Google listing and social accounts.</p>
+    <ul class="perm"><li><b>Reads</b> reviews and results.</li><li><b>Publishes</b> only what you approve.</li><li><b>Never</b> messages strangers.</li></ul>
+    <button class="btn" data-a="zernio" type="button">Connect Zernio</button>`;
+  else if(S.stage==="found")card=`${dots}<h2>${CH.length} channels found</h2><p class="muted">All connected through Zernio.</p>
+    <div class="fnd">${CH.map(c=>`<span><i class="mono mini lit">${c[2]}</i>${c[1]}</span>`).join("")}</div>
+    <button class="btn" data-a="load" type="button">Bring them in</button>`;
+  else{const st=[`Reading ${P.total} reviews`,"Finding your personas in what people wrote",`Drafting ${P.reviews.length} replies in ${P.owner}'s voice`,"Writing this week's plan"];
+    card=`${dots}<h2>Setting up ${P.name}</h2><ul class="steps">${st.map((t,i)=>`<li class="${i<S.step?"done":i===S.step?"on":""}"><span class="dot">${i<S.step?"✓":""}</span>${t}</li>`).join("")}</ul>`;}
+  if(S.stage!=="intro")return `<section class="intro one"><div class="connect wz">${LOGO}${card}</div></section>`;
+  return `<section class="intro"><div>${LOGO}
+    <h1>What your customers say, <em>turned into what you post.</em></h1>
+    <p class="lede">Spotter reads your reviews, comments and messages, then drafts your replies and posts in your voice.</p>
+    <div class="vid"><video id="introvid" src="spotter-intro.mp4" poster="spotter-poster.jpg" preload="metadata" playsinline></video><button class="vplay" type="button" data-a="playvid"><i aria-hidden="true"></i>Watch the 30-second intro</button></div></div>
+    <div class="connect">${card}</div></section>`;
+}
+function load(){S.stage="loading";S.step=0;render();
+  const tick=()=>{S.step++;if(S.step>=4){setTimeout(()=>{S.stage="app";render();},quick?0:450);}else setTimeout(tick,quick?0:800);render();};
+  setTimeout(tick,quick?0:800);}
+
+/* ---------- views ---------- */
+function today(){const w=waiting(),low=w.filter(r=>r.stars<=3).slice(0,3),pl=postsLeft().length,top=P.complaints[0];
+  return `<div class="head"><div><h1>Hello, ${P.owner}</h1><p class="muted">Sunday, 15 November 2026 · ${P.name}</p></div>
+    <button class="btn" data-go="reviews" type="button">Open reviews</button></div>
+  <div class="alert"><div class="abars" aria-hidden="true">${P.ins.alert.w.map((v,i,a)=>`<i class="${i===a.length-1?"hot":""}" style="height:${v/Math.max(...a)*100}%"></i>`).join("")}</div><div><b>${P.ins.alert.t}</b><p>${P.ins.alert.d}</p></div><button class="btn sm ghost" data-go="reviews" type="button">See the reviews</button></div>
+  <div class="cards">
+    <button class="big c-plum" data-go="reviews" type="button"><span class="n num">${w.length}</span><h3>${w.length===1?"review waits":"reviews wait"} for a reply</h3>
+      <span class="meta num">${rate()}% of all ${P.total} reviews answered<div class="bar"><span style="width:${rate()}%"></span></div></span></button>
+    <button class="big c-teal" data-go="themes" type="button"><span class="n num">${P.rating} ★</span><h3>Average rating</h3>
+      <span class="meta">${P.strength}<div class="bar"><span style="width:${P.rating/5*100}%"></span></div></span></button>
+    <button class="big c-orange" data-go="posts" type="button"><span class="n num">${pl}</span><h3>${pl===1?"post":"posts"} ready from your reviews</h3>
+      <span class="meta num">${AP().length-pl} of ${AP().length} scheduled · ${T.conn.size} channels connected<div class="bar"><span style="width:${(AP().length-pl)/AP().length*100}%"></span></div></span></button>
+  </div>
+  <div class="two"><div><h2>Answer these first</h2>
+    ${low.length?low.map(r=>`<button class="task" data-go="reviews" type="button"><b>${esc(r.who)} · <span class="stars">${stars(r.stars)}</span></b><span>${esc(r.text)}</span></button>`).join(""):`<p class="muted">No unhappy review is waiting. Nicely done.</p>`}
+    </div><div><h2>This month</h2><div class="tiles">
+      <div class="tile"><b class="num">${rate()}%</b><span>Reviews answered</span></div>
+      <div class="tile"><b class="num">${Object.keys(T.replies).length}</b><span>Replies published today</span></div>
+      <div class="tile"><b class="num">${P.total}</b><span>Reviews on Google</span></div>
+      <div class="tile"><b class="num">${top.n}</b><span>Mention: ${top.name.toLowerCase()}</span></div></div>
+      <div class="note"><b>Nothing goes out on its own.</b><p class="muted">Every reply and every post waits for your click.</p></div></div></div>`;
+}
+function reviews(){
+  const f=T.filter,list=P.reviews.filter(r=>f==="all"||(f==="needs"&&!T.replies[r.id])||(f==="done"&&T.replies[r.id])||(f==="low"&&r.stars<=3));
+  const happy=waiting().filter(r=>r.stars===5);
+  const chip=(k,l)=>`<button class="chip" data-f="${k}" aria-pressed="${f===k}" type="button">${l}</button>`;
+  return `<div class="head"><div><h1>Reviews</h1><p class="muted">${waiting().length} waiting for a reply</p></div>
+    <button class="btn" data-a="bulk" type="button" ${happy.length?"":"disabled"}>${happy.length?`Publish all ${happy.length} five-star replies`:"All five-star replies published"}</button></div>
+  <div class="chips">${chip("needs","Waiting for reply")}${chip("low","3 stars or fewer")}${chip("done","Replied")}${chip("all","All")}</div>
+  ${list.length?list.map(rev).join(""):`<p class="muted">Nothing here. Every review in this view has been handled.</p>`}`;
+}
+function rev(r){const done=T.replies[r.id],tone=T.tone[r.id]||"short";
+  const sev=r.stars<=2?`<span class="pill bad">Unhappy</span>`:r.stars===3?`<span class="pill warn">Mixed</span>`:`<span class="pill good">Happy</span>`;
+  return `<article class="rev"><div><div class="rtop"><b>${esc(r.who)}</b><span class="stars" aria-label="${r.stars} of 5 stars">${stars(r.stars)}</span><span class="muted">${r.when}</span>${sev}</div>
+    <blockquote>${esc(r.text)}</blockquote><div class="chan">${r.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div>${P.postOf[r.id]?`<button class="btn sm ghost" data-open="${P.postOf[r.id]}" type="button">See this review as a post on ${T.conn.size} channels</button>`:""}</div>
+   <div class="draft">${done?`<div class="live"><small><span class="pill good">Live on Google</span> &nbsp;simulated</small>${esc(done)}</div>`:
+    `<label for="reply-${S.cur}-${r.id}">Draft reply<span class="seg"><button data-tone="warm" data-id="${r.id}" aria-pressed="${tone==="warm"}" type="button">Warm</button><button data-tone="short" data-id="${r.id}" aria-pressed="${tone==="short"}" type="button">Short</button></span></label>
+     <textarea id="reply-${S.cur}-${r.id}" data-id="${r.id}">${esc(draftOf(r))}</textarea>
+     ${r.check?`<div class="check">${r.check}</div>`:""}
+     <div class="acts"><button class="btn sm" data-pub="${r.id}" type="button">Publish reply</button></div>`}</div></article>`;
+}
+function themes(){const max=Math.max(...P.praise.map(t=>t.n),...P.complaints.map(t=>t.n));
+  const row=(t,col)=>`<div class="trow"><div class="l"><span>${t.name}</span><span class="num muted">${t.n} of ${P.total}</span></div>
+    <div class="track"><span style="width:${t.n/max*100}%;background:var(--${col})"></span></div><q>${t.q}</q>${t.fix?`<p class="fix"><b>Try:</b> ${t.fix}</p>`:""}</div>`;
+  return `<div class="tcols"><div><h2 class="sec">They praise</h2>${P.praise.map(t=>row(t,"teal")).join("")}</div>
+  <div><h2 class="sec">They complain about</h2>${P.complaints.map(t=>row(t,"orange")).join("")}</div></div>`;
+}
+const LIM={twitter:280,instagram:2200,threads:500,facebook:63206,linkedin:3000,tiktok:2200,youtube:5000,bluesky:300,reddit:40000,pinterest:800,telegram:1024,snapchat:160,googlebusiness:1500,discord:2000,slack:40000};
+const FMT={googlebusiness:"Update with a button",instagram:"Carousel of 3 images",facebook:"Photo post with a link",tiktok:"Photo carousel, sent as a draft",youtube:"9-second Short",twitter:"Short post",threads:"Post with a topic",linkedin:"Professional post",pinterest:"Tall pin with a link",bluesky:"Short post",reddit:"Text post in a community",snapchat:"24-hour story",telegram:"Channel message",discord:"Card in your server",slack:"Note to your team"};
+const GROUPS=[["all","All 15"],["pic","Picture first"],["vid","Video"],["txt","Words first"],["own","Your own audience"],["loc","Local search"]];
+const GRP={googlebusiness:"loc",instagram:"pic",pinterest:"pic",tiktok:"pic",snapchat:"pic",youtube:"vid",twitter:"txt",threads:"txt",bluesky:"txt",linkedin:"txt",facebook:"txt",reddit:"txt",telegram:"own",discord:"own",slack:"own"};
+const NOTES={
+ googlebusiness:["Text and one image. Google takes no video here.","Shows on Search and Maps, next to your listing.","Gets a button that leads to booking."],
+ instagram:["Needs an image, so Spotter designs one.","Links in captions don't click. The booking link goes in the first comment.","Carousel of 3. Instagram allows up to 20."],
+ facebook:["The link is clickable in the post itself.","Up to 10 photos. Photos and video can't be mixed."],
+ tiktok:["Photo carousel. TikTok allows up to 35 photos.","Photo titles are cut at 90 characters.","Sent to your TikTok inbox as a draft, so you add the music."],
+ youtube:["Video only. Spotter animates the words into a 9-second clip.","Vertical and under 3 minutes, so YouTube shows it as a Short.","Needs a title. The caption becomes the description."],
+ twitter:["280 characters on a free account.","A link always counts as 23 characters, whatever its length."],
+ threads:["500 characters.","One topic instead of a pile of hashtags."],
+ linkedin:["Rewritten in a professional voice.","The link goes in the first comment.","Up to 3,000 characters."],
+ pinterest:["Tall image, 2 by 3.","Needs a board to live on.","Every pin links to your booking page."],
+ bluesky:["300 characters.","Up to 4 images."],
+ reddit:["Needs a community. Each has its own rules, and some require a flair.","Written as a person, not as an advert.","Text only, so nothing looks like a banner."],
+ snapchat:["One photo or video. The words are inside the picture.","Disappears after 24 hours.","Needs a Public Profile."],
+ telegram:["Goes straight to your channel's subscribers.","A caption under a photo holds 1,024 characters."],
+ discord:["Posted as a card in your members' server.","Appears under your business name. 2,000 characters."],
+ slack:["For your team, not the public.","Goes to the one channel you connected.","Names the coach or teacher who earned the praise."]};
+const trunc=(s,n)=>s.length>n?s.slice(0,n-1).trimEnd()+"…":s;
+const lead=p=>p.quote?`“${p.quote}” `:"";
+const tagline=p=>p.tags.map(t=>"#"+t).join(" ");
+const KIND={note:"Answer or notice",quote:"Member quote",spotlight:"Coach spotlight",stat:"Review number",hours:"Helpful tip",news:"Announcement"};
+function inner(p){
+  if(p.kind==="quote")return `<p class="q">“${p.quote}”</p><small>A member, on Google</small>`;
+  if(p.kind==="spotlight")return `<span class="lab">Coach spotlight</span><p class="hd">${p.big}</p><p class="q s">“${p.quote}”</p>`;
+  if(p.kind==="stat")return `<p class="bg num">${p.big}</p><small>${p.sub}</small>`;
+  if(p.kind==="hours")return `<span class="lab">${p.big}</span><div class="hbars">${P.hours.map(v=>`<i class="${v<=25?"lo":""}" style="height:${v}%"></i>`).join("")}</div><div class="hax"><span>6am</span><span style="grid-column:8">1pm</span><span style="grid-column:16;justify-self:end">9pm</span></div><small>${p.sub}</small>`;
+  return `<span class="lab">${p.lab||"New"}</span><p class="hd${p.big.length>26?" l":""}">${p.big}</p><small>${p.sub}</small>`;}
+function art(p,r,slide=0){
+  const body=slide===1?`<p class="q s">${p.short}</p>`:slide===2?`<span class="lab">Next step</span><p class="hd">${p.cta==="Book"?"Book your visit":"Find out more"}</p><small>${P.link}</small>`:inner(p);
+  return `<div class="art ${p.cls} r${r}"><div class="in">${body}<em>${P.name}</em></div></div>`;}
+function carousel(p,r,c){const k=p.id+c,i=T.slide[k]||0;
+  return `<div class="car" role="button" tabindex="0" data-slide="${k}" aria-label="Next image">${art(p,r,i)}<span class="dots">${[0,1,2].map(n=>`<i class="${n===i?"on":""}"></i>`).join("")}</span><span class="cn num">${i+1}/3</span></div>`;}
+const mh=(name,sub)=>`<div class="mh"><span class="ava xs" style="background:var(--card-${P.tint});color:var(--on-${P.tint})">${P.ini}</span><div><b>${name}</b><span>${sub}</span></div></div>`;
+const cnt=(n,c)=>`<span class="cnt num${n>LIM[c]?" over":""}">${n} / ${LIM[c].toLocaleString("en")} characters</span>`;
+const lnk=()=>`<u>${P.link}</u>`;
+function mock(c,p){const at="@"+P.handle;
+  switch(c){
+  case "googlebusiness":return mh(P.name,"Update · on Google Search and Maps")+art(p,"43")+`<p>${p.cap}</p><span class="gbtn">${p.cta}</span>`+cnt(p.cap.length,c);
+  case "instagram":return mh(P.handle,"Carousel")+carousel(p,"45",c)+`<p><b>${P.handle}</b> ${p.cap} <span class="hash">${tagline(p)}</span></p><div class="fc"><b>First comment</b>Book here: ${P.link}</div>`;
+  case "facebook":return mh(P.name,"Public post")+`<p>${p.cap} ${lnk()}</p>`+art(p,"43");
+  case "tiktok":return `<div class="tall">${carousel(p,"916",c)}<div class="ov"><b>${at}</b><span>${trunc(p.title,90)}</span><span class="mu">Music: you choose it in TikTok</span></div></div><span class="cnt num">Title: ${Math.min(p.title.length,90)} / 90 characters</span>`;
+  case "youtube":return `<div class="tall"><div class="art ${p.cls} r916 yt"><div class="ln">${p.quote?`“${p.quote}”`:p.big}</div><div class="ln">${p.short}</div><div class="ln">Book: ${P.link}</div><span class="ytbar"><i></i></span></div></div><p><b>${p.title}</b><br><span class="muted">Short · 9 seconds</span></p>`;
+  case "twitter":{const t=lead(p)+p.short+" ",n=t.length+23;return mh(P.name,at)+`<p>${t}${lnk()}</p>`+art(p,"169")+cnt(n,c);}
+  case "threads":return mh(P.handle,"Topic: "+p.tags[0])+`<p>${p.cap}</p>`+art(p,"11")+cnt(p.cap.length,c);
+  case "linkedin":return mh(P.name,"Company page")+`<p class="pre">${p.pro}</p>`+art(p,"191")+`<div class="fc"><b>First comment</b>Details and booking: ${P.link}</div>`+cnt(p.pro.length,c);
+  case "pinterest":return `<div class="pin">${art(p,"23")}</div><p><b>${p.title}</b><br><span class="muted">${P.link}</span></p><label class="pick" for="board-${S.cur}-${p.id}">Board<select id="board-${S.cur}-${p.id}" data-board="1">${P.boards.map(b=>`<option${T.board===b?" selected":""}>${b}</option>`).join("")}</select></label>`;
+  case "bluesky":{const t=lead(p)+p.short;return mh(P.name,at)+`<p>${t}</p>`+art(p,"169")+cnt(t.length,c);}
+  case "reddit":return `<label class="pick" for="sub-${S.cur}-${p.id}">Community<select id="sub-${S.cur}-${p.id}" data-sub="${p.id}"><option value="">Choose one…</option>${["Your city's community","A local fitness community"].map(o=>`<option${T.sub[p.id]===o?" selected":""}>${o}</option>`).join("")}</select></label><p><b>${p.title}</b></p><p>${p.cap} I run ${P.name}, so ask me anything.</p><span class="tag">Flair: set by the community</span>`;
+  case "snapchat":return `<div class="tall">${art(p,"916")}<span class="ring num">24h</span></div><p class="muted">No caption. The picture carries the words.</p>`;
+  case "telegram":return `<div class="bubble">${art(p,"43")}<p><b>${p.title}</b><br>${p.cap}<br>${lnk()}</p><span class="time num">${p.slot.time}</span></div>`+cnt((p.title+p.cap+P.link).length+2,c);
+  case "discord":return `<div class="mh"><span class="ava xs" style="background:var(--card-${P.tint});color:var(--on-${P.tint})">${P.ini}</span><div><b>${P.name} <span class="appb">APP</span></b><span>#announcements</span></div></div><div class="embed"><b>${p.title}</b><p>${p.cap}</p>${art(p,"169")}<u>${P.link}</u></div>`;
+  case "slack":return `<div class="mh"><span class="mono sm">#</span><div><b>team-wins</b><span>Only your staff see this</span></div></div><p><b>Spotter</b> &nbsp;${p.team}</p>`;
+  }}
+
+/* ---------- Studio: make new things from what Spotter has read ---------- */
+const AP=()=>P["posts"].concat(T.made);
+const FMTS={video:["Video","Vertical, with motion",["TikTok","YouTube","Instagram","Facebook","Snapchat"]],carousel:["Carousel","Images to swipe through",["Instagram","TikTok","LinkedIn","Facebook","Threads"]],image:["Image","One picture",["Google Business","Instagram","Facebook","X","LinkedIn","Pinterest"]],story:["Story","Vertical, gone in 24 hours",["Instagram","Facebook","Snapchat"]]};
+const SLOTS=["Thu 26 Nov","Fri 27 Nov","Sat 28 Nov","Mon 30 Nov","Tue 1 Dec","Wed 2 Dec"];
+function material(){const D=P.data,M=[],tg=P.deftags;
+  P["posts"].filter(p=>p.kind==="quote").forEach((p,i)=>M.push({id:"r"+i,g:"Reviews",src:"Google review",label:`“${p.quote}”`,post:{kind:"quote",quote:p.quote,cap:P.invite,short:P.invite,title:trunc(p.quote,70),pro:`A member wrote this about us: “${p.quote}”\n\nWe read every review. This is the kind we work for.`,team:`A member wrote: “${p.quote}” That one is thanks to all of you.`,tags:tg,cta:"Book"}}));
+  D.faq.forEach(([q,a,src],i)=>M.push({id:"q"+i,g:"Questions people ask",src,label:q,post:{kind:"note",lab:"You asked",big:q,sub:a,cap:`${q} ${a}`,short:`${q} ${a}`,title:q,pro:`A question we hear often: ${q}\n\n${a}`,team:`People keep asking: “${q}” Our answer: ${a}`,tags:tg,cta:"Learn more",check:"Confirm this answer is right before it goes out."}}));
+  D.kw.slice(0,3).forEach(([k,n],i)=>M.push({id:"k"+i,g:"Searches",src:"Google search",label:`${nf(n)} searches for “${k}”`,post:{kind:"stat",big:nf(n),sub:`people searched “${k}” and found us this month`,cap:`${nf(n)} people found us this month by searching “${k}”. If that was you, come and say hello.`,short:`${nf(n)} people found us this month by searching “${k}”. Come and say hello.`,title:`Found us by searching “${k}”?`,pro:`${nf(n)} people found ${P.name} this month by searching “${k}”.\n\nLocal search is how most new members first meet us, so we keep our listing accurate and reply to every review.`,team:`${nf(n)} people found us this month by searching “${k}”. The listing is working.`,tags:tg,cta:"Learn more"}}));
+  M.push({id:"n0",g:"Numbers",src:"Review count",label:`${P.rating} ★ from ${P.total} reviews`,post:{kind:"stat",big:`${P.rating} ★`,sub:`from ${P.total} Google reviews`,cap:`${P.total} of you took the time to write about us. Thank you. We read every one.`,short:`${P.total} of you took the time to write about us. Thank you.`,title:`${P.total} reviews, and we read every one`,pro:`${P.total} members have reviewed ${P.name} on Google, with an average of ${P.rating} stars.\n\nWe read and answer every one.`,team:`We are at ${P.total} Google reviews and ${P.rating} stars. That is your work.`,tags:tg,cta:"Learn more"}});
+  P.praise.forEach((top,k)=>M.push({id:"p"+k,g:"Proof",src:"Review topics",label:`${top.n} reviews praise: ${top.name.toLowerCase()}`,post:{kind:"stat",big:`${top.n} of ${P.total}`,sub:`reviews mention: ${top.name.toLowerCase()}`,cap:`${top.n} of our ${P.total} Google reviews say the same thing: ${top.name.toLowerCase()}.`,short:`${top.n} of our ${P.total} Google reviews say the same thing: ${top.name.toLowerCase()}.`,title:`What members say most: ${top.name.toLowerCase()}`,pro:`We counted. ${top.n} of our ${P.total} Google reviews mention the same thing: ${top.name.toLowerCase()}.\n\nThat is what we protect first.`,team:`${top.n} of ${P.total} reviews mention: ${top.name.toLowerCase()}. Thank you.`,tags:tg,cta:"Learn more"}}));
+  P.ins.worries.forEach((w,k)=>M.push({id:"w"+k,g:"Worries to answer",src:`Worry · ${w[1]} mentions`,label:w[0],post:{kind:"note",lab:"You wondered",big:w[0],sub:w[3],cap:`“${w[0]}” We hear this often. ${w[3]}`,short:`“${w[0]}” ${w[3]}`,title:w[0],pro:`Something we hear often: “${w[0]}”\n\n${w[3]}`,team:`${w[1]} people have raised this: “${w[0]}” Our answer: ${w[3]}`,tags:tg,cta:"Book",check:"Confirm this answer is right before it goes out."}}));
+  D.dev.forEach(([d,n],i)=>M.push({id:"e"+i,g:"Events",src:"Discord event",label:`${n}, ${d}`,post:{kind:"note",lab:"Coming up",big:n,sub:d,cap:`${n}, ${d}. All members welcome.`,short:`${n}, ${d}. All members welcome.`,title:`${n}, ${d}`,pro:`Coming up at ${P.name}: ${n}, ${d}.\n\nMembers and their guests are welcome.`,team:`Reminder for the team: ${n}, ${d}.`,tags:tg,cta:"Book"}}));
+  return M;}
+const mkCol=i=>["c-plum","c-teal","c-orange"][i%3];
+const scn=(p,i,cls="")=>`<div class="art ${mkCol(i)} ${cls}"><div class="in">${inner(p)}<em>${P.name}</em></div></div>`;
+const noteArt=(lab,big,i)=>`<div class="art ${mkCol(i)} r916"><div class="in"><span class="lab">${lab}</span><p class="hd l">${big}</p><em>${P.name}</em></div></div>`;
+const CHID=Object.fromEntries(CH.map(c=>[c[1],c[0]]));
+const REM={video:{TikTok:"Goes to your TikTok inbox as a draft. Add the music there.",YouTube:"Vertical and under 3 minutes, so it shows as a Short. Needs a title.",Instagram:"Posted as a Reel. The booking link goes in the first comment.",Facebook:"Posted as a Reel: one vertical video.",Snapchat:"The caption holds 160 characters."},
+ carousel:{Instagram:"Up to 20 images. Link in the first comment.",TikTok:"Up to 35 photos. The title is cut at 90 characters.",LinkedIn:"Up to 20 images. Use the professional caption.",Facebook:"Up to 10 photos.",Threads:"Up to 20 images, 500 characters."},
+ image:{"Google Business":"One image and a Book button. No video.",Instagram:"The link goes in the first comment.",Facebook:"The link is clickable in the post.",X:"280 characters. A link counts as 23.",LinkedIn:"Professional caption, link in the first comment.",Pinterest:"Tall image. Needs a board and a link."},
+ story:{Instagram:"No caption. Put the words in the picture.",Facebook:"One photo or video, gone in 24 hours.",Snapchat:"Needs a Public Profile."}};
+const IDEA={quote:"Let a member's own words do the selling.",note:"Answer the question people keep asking, before they have to ask.",stat:"Show the proof: what people search for and what members say, in numbers."};
+const evIdea="Give people a reason to come this week.";
+const ideaOf=m=>m.id[0]==="e"?evIdea:m.id[0]==="w"?"Answer the worry that stops people from coming, in their own words.":IDEA[m.post.kind];
+const hookOf=m=>({r:P.ins.hooks[0],q:"You keep asking us this.",k:"Did you search for this?",n:"We counted our reviews.",p:P.ins.hooks[2],e:"Save the date.",w:`“${m.label}”`}[m.id[0]]);
+function cast(){const t=P.data.team.filter(x=>x[0]!==P.owner).map(x=>({id:"t:"+x[0],name:x[0],role:x[1]}));return [{id:"owner",name:P.owner,role:"Owner"},...t,...T.people.map((x,i)=>({id:"p:"+i,name:x.name,role:x.role||"Team"}))];}
+function person(){const c=cast().find(x=>x.id===T.mk.who);return c?c.name:null;}
+function shotOf(m){const who=person(),t=m.id[0];
+  if(t==="r")return who?`${who} reads the review aloud from a phone, standing where members train. Chest-up, eye level.`:"A slow shot of the room in use, filmed from behind so no faces show. Hold still for three seconds.";
+  if(t==="q"||t==="w")return who?`${who} speaks to the camera at the front desk, as if answering a member. One take, nothing in hand.`:"Film the thing the question is about, close up. No people needed.";
+  if(t==="k")return "A phone screen with the search being typed. Then cut to your front door opening.";
+  if(t==="n"||t==="p")return "A wide shot of the busiest moment you can catch this week. Something should be moving.";
+  return "Ten seconds of the room being set up for it, or a clip from the last one.";}
+function sayOf(m){const who=person(),t=m.id[0];if(!who)return "No voice. The words on screen do the talking.";
+  return t==="r"?`“${m.post.quote}” A member wrote that about us.`:(t==="q"||t==="w")?`“${m.post.big}” We hear this a lot. ${m.post.sub}`:m.post.short;}
+const screenOf=m=>m.post.kind==="quote"?`“${m.post.quote}”`:m.post.big+(/[?!.]$/.test(m.post.big)?" ":": ")+m.post.sub;
+function photoOf(m){const t=m.id[0];return t==="r"?"A candid photo of the room in use. Nobody posing.":(t==="q"||t==="w")?"A photo that shows the answer, not the worry.":t==="k"?"Your front door from the street, as a newcomer sees it.":(t==="n"||t==="p")?"The whole team together, or the room at its fullest.":"A photo from the last time you ran it.";}
+const mmss=s=>`0:${String(Math.round(s)).padStart(2,"0")}`;
+function scenes(sel){const L=T.mk.len,n=sel.length,h=L>=30?3:2,c=L>=30?4:2,each=(L-h-c)/n,who=person();let t=0;const out=[];
+  out.push({t0:0,t1:h,name:"Hook",shot:`Open on movement: ${P.hookshot}. Never open on a logo.`,say:who?hookOf(sel[0]):"No voice.",screen:hookOf(sel[0]),th:noteArt("Hook",hookOf(sel[0]),0)});t=h;
+  sel.forEach((m,i)=>{out.push({t0:t,t1:t+each,name:m.src,shot:shotOf(m),say:sayOf(m),screen:screenOf(m),th:scn(m.post,i+1,"r916")});t+=each;});
+  out.push({t0:t,t1:L,name:"Ending",shot:"End on your front door, or on the booking page open on a phone.",say:who?"Book a visit. The link is in our profile.":"No voice.",screen:`Book your visit: ${P.link}`,th:noteArt("Next step","Book your visit",n+1)});
+  return out;}
+function checklist(sel){const c=[];
+  if(sel.some(m=>m.post.check))c.push("Confirm the answers with "+P.owner+".");
+  if(person())c.push(`Check ${person()} is happy to be on camera.`);
+  c.push("Ask before filming any member.");
+  c.push(P.owner+" approves before it goes out.");return c;}
+function whereRows(){const f=T.mk.fmt;return Object.entries(REM[f]).map(([name,rem])=>{const id=CHID[name];return [name,BEST[id]?BEST[id].split(" ")[1]:"Any time",rem];});}
+function briefText(sel){const mk=T.mk,f=FMTS[mk.fmt],L=[];
+  L.push(`${P.name}: ${f[0]} brief`,"",`THE IDEA: ${ideaOf(sel[0])}`,`BASED ON: ${sel.map(m=>m.src+" ("+m.label+")").join("; ")}`,`GOAL: a booked visit.`,`VOICE: ${voiceText()}`,"");
+  if(mk.fmt==="video"){L.push(`SCRIPT (${mk.len} seconds)`);scenes(sel).forEach(s=>L.push(`${mmss(s.t0)}-${mmss(s.t1)}  ${s.name}`,`  Film: ${s.shot}`,`  Say: ${s.say}`,`  On screen: ${s.screen}`));}
+  else{L.push(mk.fmt==="carousel"?"IMAGES":"PICTURE");(mk.fmt==="carousel"?sel:[sel[0]]).forEach((m,i)=>L.push(`${i+1}. Photo: ${photoOf(m)}`,`   Words on it: ${screenOf(m)}`));if(mk.fmt==="carousel")L.push(`${sel.length+1}. Photo: your front door. Words on it: Book your visit`);}
+  L.push("","CAPTION",sel[0].post.cap,"","SHORT CAPTION",sel[0].post.short,"",tagline(sel[0].post),`First comment: Book here: ${P.link}`,"","WHERE AND WHEN");whereRows().forEach(r=>L.push(`${r[0]}, ${r[1]}: ${r[2]}`));
+  L.push("","BEFORE IT GOES OUT");checklist(sel).forEach(c=>L.push("- "+c));return L.join("\n");}
+const WEEK=[["Mon 16 Nov","video",["q0","r0"],"Answer the question people ask most"],["Tue 17 Nov","carousel",["r1","p0","k0"],"What members say, in a few images"],["Wed 18 Nov","image",["k0"],"Meet people at the words they search"],["Thu 19 Nov","story",["e0"],"Remind people what is coming up"],["Fri 20 Nov","video",["n0","q1"],"A thank-you, with one useful answer"]];
+function weekTab(M){
+  return `
+  <div class="week">${WEEK.map(([day,fmt,ids,title],i)=>{const sel=ids.map(id=>M.find(m=>m.id===id)).filter(Boolean),f=FMTS[fmt];
+    return `<article class="wk"><div class="wd"><b>${day.split(" ")[0]}</b><span class="num">${day.slice(4)}</span></div>
+     <div class="wb"><div class="chan"><span class="tag">${f[0]}</span>${f[2].slice(0,4).map(c=>`<span class="tag">${c}</span>`).join("")}</div><h3>${title}</h3>
+      <p class="muted">From: ${[...new Set(sel.map(m=>m.src.split(" · ")[0]))].join(", ")}</p></div>
+     <button class="btn sm" type="button" data-brief="${i}">Open the brief</button></article>`;}).join("")}
+   <article class="wk rest"><div class="wd"><b>Sat</b><span>Sun</span></div><div class="wb"><h3>Nothing to post</h3><p class="muted">Approve review replies if any come in. Rest is part of the plan.</p></div></article></div>
+  <p class="muted">Two videos, one carousel, one image, one story. About an hour of filming in total.</p>`;}
+function guideTab(){
+  return `
+  <div class="gd"><div class="w"><div class="wh"><b>The voice</b></div><p>${voiceText()}</p><p class="muted">Always use: ${T.voice.sel.always.map(esc).join(", ")||"nothing set"}.<br>Never use: ${T.voice.sel.never.map(esc).join(", ")||"nothing set"}.</p></div>
+   <div class="w"><div class="wh"><b>Ten minutes a day</b></div><ol class="ol"><li><b>Reviews.</b> Read the drafts, fix anything untrue, approve.</li><li><b>Studio.</b> Open today's brief. Film or photograph it.</li><li><b>Channels.</b> Look for new questions. Each one is tomorrow's content.</li></ol></div>
+   <div class="w"><div class="wh"><b>Always</b></div><ul class="ol"><li>Lead with a real member's words or a real number.</li><li>End on one action: book a visit.</li><li>Get ${P.owner}'s approval in Spotter before anything goes out.</li></ul></div>
+   <div class="w"><div class="wh"><b>Never</b></div><ul class="ol"><li>Name a competitor.</li><li>Use a member's name or face without asking.</li><li>Promise something ${P.owner} has not confirmed.</li><li>Message a stranger privately. Reply in public, or wait for them to write first.</li></ul></div></div>
+  <h2 class="sec">Channel cheat sheet</h2>
+  <div class="tablewrap"><table><thead><tr><th>Channel</th><th>Posts as</th><th>Best time</th><th>What comes back</th></tr></thead><tbody>
+   ${CH.map(c=>`<tr><td><b>${c[1]}</b></td><td>${FMT[c[0]]}</td><td class="num">${BEST[c[0]]||"Any time"}</td><td>${READSUM[c[0]]}</td></tr>`).join("")}</tbody></table></div>`;}
+function briefTab(M){const mk=T.mk,sel=mk.sel.map(id=>M.find(m=>m.id===id)).filter(Boolean),n=sel.length,f=FMTS[mk.fmt],groups=[...new Set(M.map(m=>m.g))];
+  const saved=mk.saved&&T.made.find(p=>p.id===mk.saved);
+  let body;
+  if(!n)body=`<div class="w empty"><b>Pick something on the left</b><p class="muted">Choose up to 4 pieces of your data. Spotter writes the direction and the script around them.</p></div>`;
+  else{const cap=mk.cap??sel[0].post.cap;
+   const script=mk.fmt==="video"?`<h3 class="dh">Script <span class="muted num">${mk.len} seconds · ${n+2} scenes</span></h3><div class="shots">${scenes(sel).map(s=>`<div class="shot"><div class="th">${s.th}</div><div class="sd"><div class="st"><span class="num">${mmss(s.t0)}–${mmss(s.t1)}</span><b>${s.name}</b></div><dl><dt>Film</dt><dd>${s.shot}</dd><dt>Say</dt><dd>${s.say}</dd><dt>On screen</dt><dd>${s.screen}</dd></dl></div></div>`).join("")}</div>`
+    :mk.fmt==="carousel"?`<h3 class="dh">Images <span class="muted num">${n+1} in total</span></h3><div class="shots">${sel.map((m,i)=>`<div class="shot"><div class="th">${scn(m.post,i,"r45")}</div><div class="sd"><div class="st"><span class="num">${i+1}</span><b>${m.src}</b></div><dl><dt>Photo</dt><dd>${photoOf(m)}</dd><dt>Words on it</dt><dd>${screenOf(m)}</dd></dl>${i===0?`<p class="muted">The first image must work alone. Most people never swipe.</p>`:""}</div></div>`).join("")}<div class="shot"><div class="th"><div class="art ${mkCol(n)} r45"><div class="in"><span class="lab">Next step</span><p class="hd l">Book your visit</p><em>${P.name}</em></div></div></div><div class="sd"><div class="st"><span class="num">${n+1}</span><b>Ending</b></div><dl><dt>Photo</dt><dd>Your front door, or the booking page on a phone.</dd><dt>Words on it</dt><dd>Book your visit: ${P.link}</dd></dl></div></div></div>`
+    :`<h3 class="dh">${mk.fmt==="story"?"Story":"Picture"}</h3><div class="shots"><div class="shot"><div class="th">${scn(sel[0].post,0,mk.fmt==="story"?"r916":"r11")}</div><div class="sd"><dl><dt>Photo</dt><dd>${photoOf(sel[0])}</dd><dt>Words on it</dt><dd>${screenOf(sel[0])}</dd></dl>${mk.fmt==="story"?`<p class="muted">Keep the words in the middle. The apps cover the top and bottom.</p>`:""}${n>1?`<p class="muted">This format uses your first piece only.</p>`:""}</div></div></div>`;
+   body=`<div class="doc"><h3 class="dh">Direction</h3><dl class="dir"><dt>The idea</dt><dd>${ideaOf(sel[0])}</dd><dt>Based on</dt><dd>${sel.map(m=>m.label).join("<br>")}</dd><dt>Voice</dt><dd>${voiceText()}</dd></dl>
+    ${script}
+    <h3 class="dh">Captions</h3><div class="draft"><label for="mkcap-${S.cur}">Full caption</label><textarea id="mkcap-${S.cur}" data-mkcap="1">${esc(cap)}</textarea></div>
+    <dl class="dir"><dt>Hashtags</dt><dd>${tagline(sel[0].post)}</dd></dl>
+    <h3 class="dh">Where and when</h3><div class="tablewrap"><table><thead><tr><th>Channel</th><th>Time</th><th>Remember</th></tr></thead><tbody>${whereRows().map(r=>`<tr><td><b>${r[0]}</b></td><td class="num">${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</tbody></table></div>
+    <h3 class="dh">Before it goes out</h3><ul class="ol ck">${checklist(sel).map(c=>`<li>${c}</li>`).join("")}</ul>${mediaBlock(sel)}</div>`;}
+  return `<div class="mk"><section class="lib" aria-label="Your material"><h2 class="sec">Your material</h2>
+    ${groups.map(g=>`<h3 class="gl">${g}</h3>${M.filter(m=>m.g===g).map(m=>{const k=mk.sel.indexOf(m.id);return `<button class="mat" type="button" data-mat="${m.id}" aria-pressed="${k>=0}"><span class="ord num">${k>=0?k+1:"+"}</span><span><small>${m.src}</small>${m.label}</span></button>`;}).join("")}`).join("")}</section>
+   <section class="stage" aria-label="The brief">
+    <div class="fmts">${Object.entries(FMTS).map(([k,v])=>`<button class="fm" type="button" data-fmt="${k}" aria-pressed="${mk.fmt===k}"><b>${v[0]}</b><span>${v[1]}</span></button>`).join("")}</div>
+    <div class="ctl">
+      <div><span class="cl">Who is on camera</span><div class="chips">${cast().map(c=>`<button class="chip who" type="button" data-who="${c.id}" aria-pressed="${mk.who===c.id}">${c.name}<span>${c.role}</span></button>`).join("")}<button class="chip" type="button" data-who="none" aria-pressed="${mk.who==="none"}">Nobody</button>${mk.adding?"":`<button class="chip add" type="button" data-a="addp">+ Add a person</button>`}</div>
+        ${mk.adding?`<div class="addp"><label for="ap-name-${S.cur}" class="vh">Name</label><input id="ap-name-${S.cur}" data-ap="name" placeholder="Name" maxlength="30"><label for="ap-role-${S.cur}" class="vh">Role</label><input id="ap-role-${S.cur}" data-ap="role" placeholder="Role, for example: Yoga teacher" maxlength="40"><button class="btn sm" type="button" data-a="addp-ok">Add</button><button class="btn sm ghost" type="button" data-a="addp-no">Cancel</button></div>`:""}</div>
+      ${mk.fmt==="video"?`<div><span class="cl">Length</span><div class="chips">${[9,15,30].map(l=>`<button class="chip" type="button" data-len="${l}" aria-pressed="${mk.len===l}">${l} seconds</button>`).join("")}</div></div>`:""}
+    </div>
+    ${body}
+    <div class="acts">${n?`<button class="btn ghost" data-a="copy" type="button">Copy the brief</button>`:""}${saved?`<span class="pill good">Added to Posts</span><button class="btn sm" data-open="${saved.id}" type="button">See its ${T.conn.size} channel versions</button><button class="btn sm ghost" data-a="again" type="button">Start a new brief</button>`:`<button class="btn ghost" data-a="keep" type="button" ${n?"":"disabled"}>Save to Posts for later</button>`}</div>
+   </section></div>`;}
+function make(){const M=material(),tab=T.mk.tab;
+  return `<div class="head"><div><h1>Studio</h1><p class="muted">Spotter writes the brief. You film it.</p></div></div>
+  <div class="tabs" role="tablist">${[["week","This week"],["brief","Brief and script"],["guide","Guide"]].map(([k,l])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${tab===k}">${l}</button>`).join("")}</div>
+  ${tab==="week"?weekTab(M):tab==="guide"?guideTab():briefTab(M)}`;}
+function player(){}
+
+const ready=(c,p)=>c!=="reddit"||!!T.sub[p.id];
+function posts(){
+  return `<div class="head"><div><h1>Posts from your reviews</h1><p class="muted">Open a post to see it on every channel.</p></div>
+    <button class="btn ghost" data-go="channels" type="button">${T.conn.size} of ${CH.length} channels connected</button></div>
+  <div class="posts">${AP().map(p=>{const on=T.posts[p.id];
+    return `<article class="post"><div class="pv" role="button" tabindex="0" data-open="${p.id}" aria-label="Open ${p.title}">${art(p,"169")}</div>
+    <div class="body"><div class="chan"><span class="tag">${KIND[p.kind]}</span>${p.made?`<span class="tag">${p.made}</span>`:""}${p.from?`<span class="tag">From a complaint</span>`:""}</div><p class="cap">${p.cap}</p>
+    <div class="acts">${T.pub[p.id]?`<span class="pill good">Published today · ${on.length} channels</span>`:on?`<span class="pill good">Scheduled · ${p.slot.day}, ${p.slot.time} · ${on.length} ${on.length===1?"channel":"channels"}</span>`:`<button class="btn sm" data-open="${p.id}" type="button">See ${T.conn.size} channel versions</button>`}</div></div></article>`;}).join("")}</div>`;
+}
+function studio(){const p=AP().find(x=>x.id===T.open)||AP()[0],on=T.posts[p.id],ch=chosen(p),g=T.group||"all";
+  const list=CH.filter(c=>T.conn.has(c[0])&&(g==="all"||GRP[c[0]]===g));
+  const need=CH.filter(c=>T.conn.has(c[0])&&!ready(c[0],p)&&!(T.off[p.id]&&T.off[p.id].has(c[0])));
+  return `<div class="head"><div><button class="back" data-go="posts" type="button">← All posts</button><h1>${p.title}</h1>
+    <p class="muted">${KIND[p.kind]} · ${T.conn.size} channel versions</p></div>
+    ${on?`<span class="pill good">Scheduled · ${p.slot.day}, ${p.slot.time} · ${on.length} channels</span>`:`<button class="btn" data-sched="${p.id}" type="button" ${ch.length?"":"disabled"}>Schedule on ${ch.length} ${ch.length===1?"channel":"channels"} · ${p.slot.day}, ${p.slot.time}</button>`}</div>
+  ${p.check?`<div class="check">${p.check}</div>`:""}
+  ${need.length&&!on?`<div class="check">${need.map(c=>c[1]).join(", ")}: pick a community first.</div>`:""}
+  <div class="chips">${GROUPS.map(([k,l])=>`<button class="chip" data-g="${k}" aria-pressed="${g===k}" type="button">${l}</button>`).join("")}</div>
+  <div class="cxgrid">${list.map(c=>{const id=c[0],off=T.off[p.id]&&T.off[p.id].has(id),ok=ready(id,p);
+    return `<article class="cx${off?" off":""}"><header><span class="mono${off?"":" lit"}">${c[2]}</span><div><b>${c[1]}</b><span>${FMT[id]}</span></div>
+      ${off?`<span class="pill">Skipped</span>`:ok?`<span class="pill good">${id==="tiktok"?"Draft":"Ready"}</span>`:`<span class="pill warn">Needs you</span>`}</header>
+      <div class="mock m-${id}">${mock(id,p)}</div>
+      <ul class="notes">${NOTES[id].slice(0,2).map(n=>`<li>${n}</li>`).join("")}</ul>
+      ${on?"":`<button class="skipb" type="button" data-ch="${id}" data-p="${p.id}">${off?"Include this channel":"Skip this channel"}</button>`}</article>`;}).join("")}</div>`;
+}
+/* ---------- what Zernio can read, per channel ---------- */
+const READSUM={googlebusiness:"Reviews, searches, calls, directions, bookings",instagram:"Reach, followers, when they're online, tagged posts",facebook:"Page reach, audience, visitor posts, tagged posts",tiktok:"Views, likes, shares, profile views, audience",youtube:"Views, how long people watch, audience",twitter:"Public posts from the last 7 days, post results",threads:"Post results",linkedin:"Page results, who follows you, reactions",pinterest:"Impressions, saves, clicks, followers",bluesky:"Post results",reddit:"Reading is paused by Reddit",snapchat:"Nothing comes back",telegram:"Nothing without the Inbox add-on",discord:"Members, channels, events, pinned messages",slack:"Your team list"};
+const DOES={googlebusiness:"Uses the exact words people search for in your replies and posts, and counts bookings so you can see what worked.",instagram:"Schedules for the hour your followers are online, and suggests resharing posts that members tagged you in.",facebook:"Flags questions visitors leave on your Page, and writes for the age group that follows you.",tiktok:"Learns which carousels get shared and makes more like them.",youtube:"Sees where viewers stop watching, so the quote always comes first.",twitter:"Finds public conversations you could join with a public reply. It never sends a private message to someone who hasn't written to you.",threads:"Compares how the same post did here and elsewhere, and drops what doesn't land.",linkedin:"Sees who follows you by line of work, and writes for them.",pinterest:"Tracks which pins get saved and clicked through to booking.",bluesky:"Compares how the same post did here and elsewhere, and drops what doesn't land.",reddit:"Nothing for now. Posting still works, in the community you choose.",snapchat:"Posts your story and moves on. Nothing comes back to learn from.",telegram:"Posts to your subscribers. Reading their replies would need the Inbox add-on.",discord:"Knows your events and channels, so posts point members to the right place.",slack:"Matches a coach named in a review to the right person on your team."};
+const INBOX={comments:["facebook","instagram","twitter","bluesky","threads","youtube","linkedin","reddit","tiktok"],messages:["instagram","facebook","telegram","twitter","reddit","bluesky","slack","tiktok"],mentions:["linkedin","instagram","facebook"],reviews:["facebook"]};
+const BEST={googlebusiness:"Mon 08:00",instagram:"Tue 18:00",facebook:"Wed 12:00",tiktok:"Thu 19:00",youtube:"Sat 10:00",twitter:"Mon 12:00",threads:"Tue 19:00",linkedin:"Tue 08:00",pinterest:"Sun 20:00",bluesky:"Wed 18:00",reddit:"Sun 17:00"};
+const nf=n=>Math.round(n).toLocaleString("en");
+const sc=n=>n*P.k;
+const series=(seed,base,trend,n=30)=>Array.from({length:n},(_,i)=>base*(1+.12*Math.sin(i*1.3+seed)+.06*Math.sin(i*.4+seed*2)+i*trend));
+const wTiles=arr=>`<div class="tiles t3">${arr.map(([l,v])=>`<div class="tile"><b class="num">${v}</b><span>${l}</span></div>`).join("")}</div>`;
+function wSpark(title,s,note){const mx=Math.max(...s),mn=Math.min(...s)*.9,W=300,H=70,x=i=>i/(s.length-1)*W,y=v=>H-4-(v-mn)/(mx-mn)*(H-12);
+  const pts=s.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  return `<div class="w"><div class="wh"><b>${title}</b><span class="num">${nf(s[s.length-1])}</span></div>
+   <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="sp" role="img" aria-label="${title}, last 30 days"><polygon points="0,${H} ${pts} ${W},${H}" fill="var(--card-teal)"/><polyline points="${pts}" fill="none" stroke="var(--teal)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+   <div class="ax"><span>30 days ago</span><span>${note||"today"}</span></div></div>`;}
+function wBars(title,rows,unit=""){const mx=Math.max(...rows.map(r=>r[1]));
+  return `<div class="w"><div class="wh"><b>${title}</b></div>${rows.map(([l,n])=>`<div class="br"><span>${l}</span><div class="track"><span style="width:${n/mx*100}%;background:var(--teal)"></span></div><span class="num">${nf(n)}${unit}</span></div>`).join("")}</div>`;}
+function wHours(title,arr){const mx=Math.max(...arr),bi=arr.indexOf(mx);
+  return `<div class="w"><div class="wh"><b>${title}</b><span>Peak: ${bi}:00</span></div><div class="hrs">${arr.map((v,i)=>`<i class="${i===bi?"pk":""}" style="height:${v/mx*100}%"></i>`).join("")}</div><div class="ax"><span>midnight</span><span>noon</span><span>11pm</span></div></div>`;}
+const wList=(title,items,side="")=>`<div class="w"><div class="wh"><b>${title}</b><span>${side}</span></div><div class="rl">${items.map(i=>`<div>${i}</div>`).join("")}</div></div>`;
+function wCurve(title,v){const W=300,H=80,pts=v.map((p,i)=>`${(i/(v.length-1)*W).toFixed(1)},${(H-p/100*H).toFixed(1)}`).join(" ");
+  return `<div class="w"><div class="wh"><b>${title}</b><span class="num">${v[v.length-1]}% watch to the end</span></div><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="sp" role="img" aria-label="${title}"><polygon points="0,${H} ${pts} ${W},${H}" fill="var(--card-plum)"/><polyline points="${pts}" fill="none" stroke="var(--plum)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="ax"><span>0 seconds</span><span>second 6: viewers leave</span><span>9 seconds</span></div></div>`;}
+const wEmpty=(t,s)=>`<div class="w empty"><b>${t}</b><p class="muted">${s}</p></div>`;
+const online=[3,2,1,1,1,3,10,22,30,26,22,24,34,30,24,22,28,46,70,64,48,30,16,8];
+function results(c){const b={googlebusiness:[420,0,0,0],instagram:[1900,140,12,22],facebook:[980,46,7,9],tiktok:[5200,310,18,64],youtube:[3100,120,9,14],twitter:[640,21,4,6],threads:[720,38,6,5],linkedin:[860,52,5,8],pinterest:[2400,0,0,96],bluesky:[310,17,3,4],reddit:[540,23,11,0]}[c];
+  const lab=c==="pinterest"?["impressions","","","saves"]:c==="googlebusiness"?["views","","",""]:["views","likes","comments","shares"];
+  return `<div class="w"><div class="wh"><b>Your posts here, and how they did</b><span>Best time to post: ${BEST[c]}</span></div><div class="rl">${P.data.past.map((x,i)=>`<div><p>${x[0]}</p><span class="muted num">${x[1]} · ${lab.map((l,k)=>l?nf(sc(b[k])*[1,.7,1.4][i])+" "+l:"").filter(Boolean).join(" · ")}</span></div>`).join("")}</div></div>`;}
+function reads(c){const D=P.data;
+  switch(c){
+  case "googlebusiness":return [wTiles([["Views on Search and Maps",nf(sc(6200))],["Calls",nf(sc(38))],["Direction requests",nf(sc(124))],["Website clicks",nf(sc(210))],["Bookings",nf(sc(17))],["Reviews",P.total]]),wBars("Searches that found you, this month",D.kw),results(c)];
+  case "instagram":return [wTiles([["Reach",nf(sc(8400))],["Accounts engaged",nf(sc(610))],["Followers",nf(sc(1240))]]),wSpark("Followers",(s=>s.map(v=>v*sc(1240)/s[s.length-1]))(series(1,sc(1180),.0017))),wHours("When your followers are online",online),wList("Posts you are tagged in",D.tagged,"2 this week"),results(c)];
+  case "facebook":return [wTiles([["Page reach",nf(sc(3900))],["Reactions",nf(sc(260))],["Followers",nf(sc(980))]]),wBars("Who follows your Page, by age",[["18–24",11],["25–34",34],["35–44",29],["45–54",17],["55+",9]],"%"),wList("Posts visitors left on your Page",D.visitor),results(c)];
+  case "tiktok":return [wTiles([["Video views",nf(sc(21400))],["Likes",nf(sc(1260))],["Shares",nf(sc(190))],["Profile views",nf(sc(740))]]),wBars("Followers by age",[["18–24",38],["25–34",36],["35–44",18],["45+",8]],"%"),results(c)];
+  case "youtube":return [wSpark("Daily views",series(4,sc(140),.004)),wCurve("How long people watch your Short",[100,96,92,89,86,83,64,56,51,47]),wBars("Viewers by age",[["18–24",22],["25–34",37],["35–44",26],["45+",15]],"%"),results(c)];
+  case "twitter":return [`<div class="w"><div class="wh"><b>Public posts near you, last 7 days</b><span>Search: ${D.xq}</span></div><div class="rl">${D.xs.map((x,i)=>{const st=T.xr[i];return `<div><p>“${x[0]}”</p><span class="muted">Public post · ${x[1]}</span>${st==="done"?`<div class="live"><small><span class="pill good">Replied publicly</span> &nbsp;simulated</small>${x[2]}</div>`:st?`<div class="live">${x[2]}</div><button class="btn sm" data-xr="${i}" data-v="done" type="button">Publish public reply</button>`:`<button class="btn sm ghost" data-xr="${i}" data-v="draft" type="button">Draft a public reply</button>`}</div>`;}).join("")}</div></div>`,results(c)];
+  case "threads":case "bluesky":return [results(c),wEmpty("That is all there is to read here","Zernio reads how each post performed on this channel. Audience details are not available.")];
+  case "linkedin":return [wTiles([["Page impressions",nf(sc(2700))],["Reactions",nf(sc(140))],["Followers",nf(sc(420))]]),wBars("Who follows you, by line of work",D.jobs,"%"),results(c)];
+  case "pinterest":return [wTiles([["Impressions",nf(sc(14800))],["Saves",nf(sc(520))],["Clicks to your site",nf(sc(230))]]),wSpark("Followers",series(7,sc(310),.003)),results(c)];
+  case "reddit":return [wEmpty("Reading is paused","Reddit has blocked outside apps from reading its posts, so Zernio returns nothing for now. When Reddit reopens: search posts, community feeds and comments."),results(c)];
+  case "snapchat":return [wEmpty("Nothing comes back from Snapchat","Zernio can post a story here. Its documentation lists nothing it can read back: no views, no replies.")];
+  case "telegram":return [wEmpty("Nothing to read on our plan","Zernio posts to your channel. Messages from subscribers can be read only with the Inbox add-on.")];
+  case "discord":return [wTiles([["Members",nf(D.members)],["Channels",D.dch.length],["Events coming up",D.dev.length]]),wList("Your channels",D.dch),wList("Events on your server",D.dev.map(e=>`<b>${e[1]}</b><br><span class="muted">${e[0]}</span>`)),wList("Pinned in #announcements",[D.pin])];
+  case "slack":return [wList("Your team on Slack",D.team.map(t=>`<b>${t[0]}</b><br><span class="muted">${t[1]}</span>`),D.team.length+" people")];
+  }}
+function inboxWidgets(c){const D=P.data,o=[],i=CH.findIndex(x=>x[0]===c);
+  if(INBOX.reviews.includes(c))o.push(wList("Reviews on your Page",D.fbrev));
+  if(INBOX.comments.includes(c))o.push(wList("Comments on your posts",[D.comments[i%3],D.comments[(i+1)%3],D.comments[(i+2)%3]]));
+  if(INBOX.messages.includes(c))o.push(wList(c==="slack"?"Messages in your channel":"Private messages to you",[D.messages[i%2]]));
+  if(INBOX.mentions.includes(c))o.push(wList("Mentions of you",[D.mention]));
+  return o;}
+const inboxNames=c=>[["reviews","Reviews"],["comments","Comments"],["messages","Private messages"],["mentions","Mentions"]].filter(([k])=>INBOX[k].includes(c)).map(x=>x[1]);
+function channels(){
+  return `<div class="head"><div><h1>Channels</h1><p class="muted">Open a channel to see what Spotter reads and posts there.</p></div></div>
+  <div class="chgrid">${CH.map(c=>{const on=T.conn.has(c[0]),g=c[0]==="googlebusiness";
+    return `<div class="ch${on?" on":""}" role="button" tabindex="0" data-chan="${c[0]}"><span class="mono">${c[2]}</span><div><b>${c[1]}</b><span>${on?"Reads: "+READSUM[c[0]].toLowerCase():"Not connected"}</span></div>
+      ${g?`<span class="pill good">Connected</span>`:`<button class="btn sm ghost" data-conn="${c[0]}" type="button">${on?"Disconnect":"Connect"}</button>`}</div>`;}).join("")}</div>`;
+}
+function channel(){const i=Math.max(0,CH.findIndex(c=>c[0]===T.chan)),c=CH[i],id=c[0],p=AP()[0],names=inboxNames(id),prev=CH[(i+CH.length-1)%CH.length],next=CH[(i+1)%CH.length];
+  return `<div class="head"><div><button class="back" data-go="channels" type="button">← All channels</button><h1><span class="mono lit">${c[2]}</span>${c[1]}</h1>
+    <p class="muted">Reads: ${READSUM[id].toLowerCase()} · Posts as: ${FMT[id].toLowerCase()}</p></div>
+    <div class="acts"><button class="btn sm ghost" data-chan="${prev[0]}" type="button">← ${prev[1]}</button><button class="btn sm ghost" data-chan="${next[0]}" type="button">${next[1]} →</button></div></div>
+  <div class="chv"><div class="col"><h2 class="sec">What Spotter reads here <span class="pill good">On our Zernio plan</span></h2>
+    ${reads(id).join("")}
+    ${names.length?`<h2 class="sec">Comments, messages and mentions <span class="pill warn">Needs the Inbox add-on</span></h2>
+      ${S.inbox?inboxWidgets(id).join("")+`<div class="acts"><button class="btn sm ghost" data-go="make" type="button">Turn questions into briefs in the Studio</button><button class="skipb" data-a="inbox" type="button">Hide what needs the add-on</button></div>`:`<div class="w lockd"><p><b>${names.join(", ")}</b> on ${c[1]} can be read too, with Zernio's Inbox add-on.</p><button class="btn sm" data-a="inbox" type="button">Show them</button></div>`}`:""}
+    </div>
+    <div class="col"><div class="does c-plum"><b>What Spotter does with it</b><p>${DOES[id]}</p></div>
+    <h2 class="sec">How your posts look here</h2>
+    <div class="cx"><header><div><b>${FMT[id]}</b><span>${p.title}</span></div><span class="pill ${ready(id,p)?"good":"warn"}">${ready(id,p)?(id==="tiktok"?"Draft":"Ready"):"Needs you"}</span></header>
+      <div class="mock m-${id}">${mock(id,p)}</div><ul class="notes">${NOTES[id].slice(0,2).map(n=>`<li>${n}</li>`).join("")}</ul>
+      <button class="btn sm ghost" data-open="${p.id}" type="button" style="align-self:flex-start">See all channel versions</button></div></div></div>`;
+}
+/* ---------- Insights: personas, words, worries, proof, questions, landing pages ---------- */
+function lp(i){const I=P.ins,x=I.people[i];
+  return `<div class="lp"><div class="lpbar"><i></i><i></i><i></i><span>${P.link.split("/")[0]}/for/${x.n.toLowerCase().replace(/^the /,"").replace(/[^a-z]+/g,"-")}</span></div>
+   <div class="lph c-${x.tint}"><span class="lab">${P.name}</span><h3>${x.head}</h3><p>What members say most: ${x.love.toLowerCase()}.</p><span class="gbtn">Book a visit</span></div>
+   <div class="lpb"><h4>Questions people ask</h4>${x.faq.map(k=>`<div class="lpq"><b>${I.qs[k][0]}</b><p>${I.qa[k]}</p><span class="muted">Asked ${I.qs[k][1]} times in ${I.qs[k][2]}</span></div>`).join("")}
+    <div class="lpf"><div><b>Free: ${I.free[x.free][0]}</b><span>${I.free[x.free][2]}</span></div><span class="gbtn">Send it to me</span></div></div></div>`;}
+function insights(){const I=P.ins,tab=T.ins.tab,M=material(),mx=Math.max(...I.words.map(w=>w[1]));
+  let body;
+  if(tab==="topics")body=`<p class="lede2">${P.total} reviews, grouped by topic.</p>${themes()}`;
+  else if(tab==="people")body=`<p class="lede2">Three kinds of customer, with the evidence.</p>
+   <div class="pers">${I.people.map((x,i)=>`<article class="per"><div class="perh c-${x.tint}"><span class="lab">Persona ${i+1}</span><h3>${x.n}</h3></div>
+     <div class="perb"><div><span class="cl">Evidence</span>${x.ev.map(e=>`<div class="ev"><b class="num">${e[0]}</b><span>${e[1]}</span></div>`).join("")}</div>
+      <div><span class="cl">In their words</span><p class="pq">${x.q[0]}</p></div>
+      <div><span class="cl">Words they use</span><div class="chan">${x.words.map(w=>`<span class="tag">${w}</span>`).join("")}</div></div>
+      <div class="pw"><div><span class="cl">Worry</span><p>${x.worry}</p></div><div><span class="cl">Loves</span><p>${x.love}</p></div></div>
+      <button class="btn sm ghost" type="button" data-lp="${i}" style="align-self:flex-start">See their landing page</button></div></article>`).join("")}</div>`;
+  else if(tab==="words")body=`<p class="lede2">The words your customers actually use.</p>
+   <div class="two"><div class="w"><div class="wh"><b>Their words</b><span>times used</span></div>${I.words.map(([w,n])=>`<div class="br"><span>“${w}”</span><div class="track"><span style="width:${n/mx*100}%;background:var(--plum)"></span></div><span class="num">${n}</span></div>`).join("")}</div>
+    <div class="w"><div class="wh"><b>Marketing speak to avoid</b><span>nobody wrote these</span></div><div class="rl">${I.avoid.map(a=>`<div><s class="muted">${a}</s></div>`).join("")}</div></div></div>
+   <h2 class="sec">Opening lines built from their words</h2><div class="rl hooks">${I.hooks.map(k=>`<div><p>${k}</p></div>`).join("")}</div>
+   `;
+  else if(tab==="worries")body=`<p class="lede2">What stops people from coming, and the post that answers it.</p>
+   <div class="wrs">${I.worries.map((w,i)=>{const m=M.find(x=>x.id==="w"+i);return `<article class="wr"><div class="wrl"><span class="cl">The worry · ${w[1]} mentions in ${w[2]}</span><h3>“${w[0]}”</h3><span class="cl">The answer</span><p>${w[3]}</p>
+     <button class="btn sm" type="button" data-usemat="w${i}">Open the brief</button></div><div class="wrp">${scn(m.post,i,"r11")}</div></article>`;}).join("")}</div>`;
+  else if(tab==="proof")body=`<p class="lede2">What people praise most, turned into proof.</p>
+   <div class="wrs">${P.praise.map((t,i)=>{const m=M.find(x=>x.id==="p"+i);return `<article class="wr"><div class="wrl"><span class="cl">${t.n} of ${P.total} reviews</span><h3>${t.name}</h3><p class="pq">“${t.q}”</p>
+     <span class="cl">Line for the landing page</span><p><b>What members say most: ${t.name.toLowerCase()}.</b></p>
+     <button class="btn sm" type="button" data-usemat="p${i}">Open the brief</button></div><div class="wrp">${scn(m.post,i,"r11")}</div></article>`;}).join("")}</div>`;
+  else if(tab==="qs")body=`<p class="lede2">Their questions become your FAQ and free guides.</p>
+   <div class="two"><div class="w"><div class="wh"><b>Asked most often</b><span class="pill warn">Comments need the Inbox add-on</span></div>${I.qs.slice().sort((a,b)=>b[1]-a[1]).map(q=>`<div class="br"><span>${q[0]}</span><div class="track"><span style="width:${q[1]/Math.max(...I.qs.map(x=>x[1]))*100}%;background:var(--teal)"></span></div><span class="num">${q[1]}</span></div>`).join("")}</div>
+    <div class="col2"><h2 class="sec">Free guide ideas</h2>${I.free.map(f=>`<div class="w"><span class="cl">${f[1]}</span><b class="disp" style="font-size:16px">${f[0]}</b><p class="muted">${f[2]}</p></div>`).join("")}</div></div>`;
+  else body=`<p class="lede2">One page per persona, in their words.</p>
+   <div class="chips">${I.people.map((x,i)=>`<button class="chip" type="button" data-lp="${i}" aria-pressed="${T.ins.p===i}">${x.n}</button>`).join("")}</div>
+   <div class="lpw">${lp(T.ins.p)}<div class="col2"><div class="w"><div class="wh"><b>Where each part came from</b></div><dl class="dir"><dt>Headline</dt><dd>Their worry: “${I.people[T.ins.p].worry}”</dd><dt>Proof line</dt><dd>What their reviews praise most</dd><dt>Questions</dt><dd>Asked in comments and messages</dd><dt>Free guide</dt><dd>${I.free[I.people[T.ins.p].free][1]}</dd></dl></div>
+    <div class="w empty"><b>A preview, not a live page</b><p class="muted">Hosting these pages is something we would build. Zernio does not host pages.</p></div></div></div>`;
+  return `<div class="head"><div><h1>Insights</h1><p class="muted">From ${P.total} reviews, comments and messages.</p></div></div>
+  <div class="tabs" role="tablist">${[["topics","Topics"],["people","Personas"],["words","Their words"],["worries","Worries"],["proof","Proof"],["qs","Questions and free guides"],["lp","Landing pages"]].map(([k,l])=>`<button type="button" role="tab" data-itab="${k}" aria-selected="${tab===k}">${l}</button>`).join("")}</div>${body}`;}
+function report(){const I=P.ins,un=P.total-P.answered;
+  return `<div class="head"><div><h1>Free report</h1><p class="muted">For Omar. A one-page opener for new gyms.</p></div><button class="btn ghost" type="button" data-a="copyrep">Copy as text</button></div>
+  <div class="rep"><div class="reph c-plum"><span class="lab">Prepared for ${P.name}</span><h2>Here's what your customers say</h2><p>We read all ${P.total} of your Google reviews. This is what stood out.</p></div>
+   <div class="repb"><div class="tiles t3"><div class="tile"><b class="num">${P.rating} ★</b><span>Average rating</span></div><div class="tile"><b class="num">${P.total}</b><span>Reviews read</span></div><div class="tile"><b class="num">${un}</b><span>Still waiting for a reply</span></div></div>
+    <div class="two"><div><h3 class="dh">What they love</h3>${P.praise.map(t=>`<div class="ev"><b class="num">${t.n}</b><span>${t.name}<br><i class="muted">“${t.q}”</i></span></div>`).join("")}</div>
+     <div><h3 class="dh">What holds them back</h3>${P.complaints.map(t=>`<div class="ev"><b class="num">${t.n}</b><span>${t.name}<br><i class="muted">“${t.q}”</i></span></div>`).join("")}</div></div>
+    <h3 class="dh">Three kinds of customer you have</h3><div class="chan">${I.people.map(x=>`<span class="tag">${x.n}: ${x.ev[0][0]} ${x.ev[0][1]}</span>`).join("")}</div>
+    <h3 class="dh">A reply we drafted for you</h3><div class="rl"><div><p class="muted">“${AP()[0]?P.reviews[0].text:""}”</p><p>${P.reviews[0].short}</p></div></div>
+    <div class="repc"><div><b class="disp" style="font-size:16px">Want this every week, with the replies and posts written for you?</b><p>That is what Spotter does. It takes two minutes to connect.</p></div><span class="gbtn">Show me Spotter</span></div></div></div>
+  <div class="w empty" style="max-width:860px"><b>Before Omar uses this</b><p class="muted">Zernio can only read the reviews of a listing that is connected to it. So this report works once a prospect connects their listing for two minutes, or we add a second source of public reviews for businesses that have not connected yet.</p></div>`;}
+function reportText(){const I=P.ins;return [`Here's what your customers say: ${P.name}`,"",`${P.rating} stars from ${P.total} Google reviews. ${P.total-P.answered} are still waiting for a reply.`,"","WHAT THEY LOVE",...P.praise.map(t=>`- ${t.name} (${t.n} reviews)`),"","WHAT HOLDS THEM BACK",...P.complaints.map(t=>`- ${t.name} (${t.n} reviews)`),"","YOUR CUSTOMERS",...I.people.map(x=>`- ${x.n}: ${x.ev[0][0]} ${x.ev[0][1]}`),"","Want this every week, with replies and posts written for you? That is what Spotter does."].join("\n");}
+/* ---------- media and publishing inside a brief ---------- */
+function slotsFor(sel){const f=T.mk.fmt;return f==="video"?[["Finished video","video/*"]]:f==="carousel"?[...sel.map((m,i)=>["Image "+(i+1),"image/*"]),["Image "+(sel.length+1)+", the ending","image/*"]]:[[f==="story"?"Story picture or clip":"Picture","image/*,video/*"]];}
+function mediaBlock(sel){const mk=T.mk,sl=slotsFor(sel),f=FMTS[mk.fmt],names=Object.keys(REM[mk.fmt]),filled=sl.filter((_,i)=>mk.media[i]).length,all=filled===sl.length;
+  const thumb=i=>{const m=mk.media[i];if(!m)return "";
+    if(m.sample)return mk.fmt==="carousel"?(i<sel.length?scn(sel[i].post,i,"r45"):`<div class="art ${mkCol(i)} r45"><div class="in"><span class="lab">Next step</span><p class="hd l">Book your visit</p><em>${P.name}</em></div></div>`):`<div class="smp">${scn(sel[0].post,0,mk.fmt==="image"?"r11":"r916")}${mk.fmt==="video"?`<span class="play"></span>`:""}</div>`;
+    return m.kind==="video"?`<video src="${m.url}" muted playsinline controls data-name="${esc(m.name)}"></video>`:`<img src="${m.url}" alt="${esc(m.name)}">`;};
+  if(mk.done)return `<h3 class="dh">Published</h3><div class="w pubd"><span class="pill good">${mk.done==="now"?"Published just now":"Scheduled at each channel's best time"} · simulated</span><p><b>${f[0]}</b> ${mk.done==="now"?"went out on":"is queued for"} ${names.join(", ")}.</p><div class="mslots">${sl.map((s,i)=>`<div class="ms"><div class="mt">${thumb(i)}</div></div>`).join("")}</div>
+    <div class="acts"><button class="btn sm ghost" data-go="today" type="button">See it under “Going out”</button><button class="btn sm ghost" data-a="again" type="button">Start a new brief</button></div></div>`;
+  return `<h3 class="dh">Add what you made <span class="muted num">${filled} of ${sl.length} added</span></h3>
+   
+   <div class="mslots">${sl.map((s,i)=>`<div class="ms"><div class="mt">${thumb(i)||`<span class="muted">${s[0]}</span>`}</div>
+     <label class="btn sm ghost" for="slot-${S.cur}-${i}">${mk.media[i]?"Replace":"Add file"}</label><input class="vh" type="file" id="slot-${S.cur}-${i}" data-slot="${i}" accept="${s[1]}"></div>`).join("")}</div>
+   <div class="acts"><button class="skipb" data-a="sample" type="button">No files to hand? Use sample media</button></div>
+   <div class="acts pubrow"><button class="btn" data-a="pub" data-v="now" type="button" ${all?"":"disabled"}>Approve and publish now on ${names.length} channels</button><button class="btn ghost" data-a="pub" data-v="sched" type="button" ${all?"":"disabled"}>Approve and schedule at best times</button></div>
+   <p class="muted">${all?`Only ${P.owner}'s approval sends anything out.`:"Add every file to unlock publishing."}</p>`;}
+
+function pitch(){
+  return `<div class="pitch"><div class="head"><div><h1>Why build this one</h1><p class="muted">For the team. The case for switching from the lead engine to Spotter.</p></div></div>
+  <p>Our first plan needed Zernio to find strangers' complaints and then message people automatically. On our Zernio plan, both halves are weak or switched off. Spotter only uses what works today.</p>
+  <h2>What our Zernio plan allows</h2>
+  <div class="tablewrap"><table><thead><tr><th>Spotter does</th><th>Zernio feature</th><th>On our plan</th></tr></thead><tbody>
+   <tr><td>Connect the Google listing and social accounts</td><td>Connect</td><td><span class="pill good">Works</span></td></tr>
+   <tr><td>Read reviews, publish replies</td><td>Google Business reviews</td><td><span class="pill good">Works</span></td></tr>
+   <tr><td>Publish and schedule posts on ${CH.length} channels</td><td>Posts</td><td><span class="pill good">Works</span></td></tr>
+   <tr><td>Read results and audience on each channel</td><td>Analytics</td><td><span class="pill good">Works</span></td></tr>
+   <tr><td>Read comments, private messages and mentions</td><td>Inbox add-on</td><td><span class="pill bad">Not included</span></td></tr>
+   <tr><td>Automatic DMs and follow-ups (old plan)</td><td>Inbox add-on</td><td><span class="pill bad">Not included</span></td></tr>
+   <tr><td>Search volumes, boosts, lead forms (old plan)</td><td>Ads add-on</td><td><span class="pill bad">Not included</span></td></tr></tbody></table></div>
+  <h2>Why owners will care</h2>
+  <ul><li>Every business with a Google listing has this problem today. No setup beyond one connection.</li>
+   <li>The result is visible on Google within minutes, which makes a strong live demo.</li>
+   <li>Our rules hold: nothing publishes without the owner's click, complaints are only counted, no competitor is named.</li></ul>
+  <h2>What we need to make it real</h2>
+  <ul><li><b>Omar:</b> one pilot business willing to connect its Google listing.</li>
+   <li><b>Livia:</b> the bar for a safe reply, especially drafts that promise something.</li>
+   <li><b>Tatiana, Liza:</b> confirm the screens: Reviews, What members say, Studio, Posts with channel versions, Channels.</li>
+   <li><b>Rodrigo:</b> the name and look. "Spotter" is a working name: in a gym, the spotter has your back.</li></ul>
+  <h2>Not yet checked</h2>
+  <ul><li>The Google review calls against a real listing. No listing is connected to our Zernio account yet.</li>
+   <li>Any channel against a real account. The rules shown in the demo (an image for Instagram, video only for YouTube, 280 characters on X, and so on) come from Zernio's documentation.</li>
+   <li>The briefs and scripts are sample text. In the real product they would be written fresh from each business's data, and a person films them. Spotter does not produce video files.</li>
+   <li>Reviews from Facebook. Zernio offers them only with the Inbox add-on.</li>
+   <li>Whether each business brings its own Zernio account, as the sign-up in this demo shows, or we run one Zernio account for all of them.</li>
+   <li>Landing pages and free guides. Zernio does not host pages or collect email addresses, so we would build both.</li>
+   <li>Reading a gym's website for prices and class names. Zernio gives us the web address but does not read the site, so we would build that.</li></ul></div>`;
+}
+function chanLabel(list){const n=list.map(c=>CHN[c]);return n.length>3?n.slice(0,2).join(", ")+` +${n.length-2} more`:n.join(", ");}
+function side(){
+  const sched=AP().filter(p=>T.posts[p.id]&&!T.pub[p.id]);const cl={"c-plum":"p","c-orange":"o","c-teal":""};
+  const byDay={};sched.forEach(p=>(byDay[p.slot.day]??=[]).push(p));
+  return `<h2>Going out</h2><p class="muted">Only what you approved.</p>
+  <div class="day"><span>Today · Sun 15 Nov</span>${T.log.length?T.log.map((l,i)=>`<div class="slot p${i===0&&T.newest==="log"?" new":""}"><time class="num">${l.time}</time><i></i><div><small>${l.label||"Reply on Google"}</small><b>${esc(l.who)}</b></div></div>`).join(""):`<p class="muted">Nothing published yet today.</p>`}</div>
+  ${Object.entries(byDay).map(([d,ps])=>`<div class="day"><span>${d}</span>${ps.map(p=>`<div class="slot ${cl[p.cls]}${T.newest===p.id?" new":""}"><time class="num">${p.slot.time}</time><i></i><div><small>${chanLabel(T.posts[p.id])}</small><b>${p.quote.length>44?p.quote.slice(0,42)+"…":p.quote}</b></div></div>`).join("")}</div>`).join("")}
+  ${sched.length?"":`<div class="day"><span>This week</span><p class="muted">No posts scheduled. Pick one in Posts.</p></div>`}
+  <div class="day"><span>Yesterday · Sat 14 Nov</span><div class="slot"><time class="num">09:12</time><i></i><div><small>Reply on Google</small><b>${P.yesterday}</b></div></div></div>`;
+}
+const NAV={today:["Today",today],channels:["Channels",channels],reviews:["Reviews",reviews],ins:["Insights",insights],make:["Studio",make],posts:["Posts",posts],pitch:["Why this product",pitch],report:["Free report",report]};
+const VIEWS={...NAV,studio:["Studio",studio],channel:["Channel",channel]};
+function app(){
+  const wide=S.view==="studio"||S.view==="channel"||S.view==="make"||S.view==="ins"||S.view==="report";
+  return `<div class="app${wide?" wide":""}"><aside class="rail">${LOGO}<div class="who">${ava()}<b>${P.name}</b><span>${P.owner}, owner</span></div>
+   <nav aria-label="Sections"><span class="navlab">Workspace</span>${Object.entries(NAV).map(([k,[l]])=>`${k==="pitch"?`<span class="navlab nl2">For our team</span>`:""}<button data-go="${k}" aria-current="${S.view===k||(k==="posts"&&S.view==="studio")||(k==="channels"&&S.view==="channel")}" type="button">${icon(k)}${l}${k==="reviews"&&waiting().length?`<span class="count num">${waiting().length}</span>`:""}</button>`).join("")}</nav>
+   <div class="ddw"><span class="navlab">Channel pages</span><button class="dd" type="button" data-a="dd" aria-haspopup="listbox" aria-expanded="${S.dd}">${(c=>c?`<span class="mono mini lit">${c[2]}</span>${c[1]}`:"Choose a channel")(S.view==="channel"&&CH.find(x=>x[0]===T.chan))}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    ${S.dd?`<div class="ddm" role="listbox" aria-label="Channel pages">${CH.map(c=>`<button data-chan="${c[0]}" role="option" aria-selected="${S.view==="channel"&&T.chan===c[0]}" type="button"><span class="mono mini${T.conn.has(c[0])?" lit":""}">${c[2]}</span>${c[1]}</button>`).join("")}</div>`:""}</div></aside>
+   <main class="main">${VIEWS[S.view][1]()}</main>${wide?"":`<aside class="side" aria-label="Going out">${side()}</aside>`}</div>`;
+}
+const fit=t=>{t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px";};
+function render(){switcher();const _r=document.querySelector(".rail"),_rs=_r?_r.scrollTop:0;$("#root").innerHTML=S.stage==="app"?app():intro();const _n=document.querySelector(".rail");if(_n&&_rs)_n.scrollTop=_rs;document.querySelectorAll(".draft textarea").forEach(fit);player();}
+addEventListener("resize",()=>document.querySelectorAll(".draft textarea").forEach(fit));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>document.querySelectorAll(".draft textarea").forEach(fit));
+function nowTime(){const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");}
+function publish(id){const r=P.reviews.find(x=>x.id===id);const el=document.getElementById(`reply-${S.cur}-${id}`);
+  T.replies[id]=(el?el.value:draftOf(r)).trim();T.log.unshift({who:r.who,time:nowTime()});T.newest="log";}
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button,[role=button]");if(S.dd&&!e.target.closest(".ddw")){S.dd=false;if(!b){render();return;}}
+  if(!b)return;const d=b.dataset;
+  if(d.a==="dd"){S.dd=!S.dd;render();const f=S.dd?(document.querySelector(".ddm [aria-selected=true]")||document.querySelector(".ddm button")):document.querySelector(".dd");if(f)f.focus();return;}
+  if(b.id==="restart"){reset();render();window.scrollTo(0,0);return;}
+  if(d.per){if(d.per===S.cur)return;S.cur=d.per;use();T.newest=null;if(S.stage!=="app")S.stage="intro";render();toast(`Now showing ${P.owner} · ${P.name}`);return;}
+  if(d.a==="pp"){T.mk.paused=!T.mk.paused;b.textContent=T.mk.paused?"Play":"Pause";return;}
+  if(d.mat){const m=T.mk,k=m.sel.indexOf(d.mat);if(k>=0)m.sel.splice(k,1);else if(m.sel.length>=4){toast("Up to 4 pieces per brief. Remove one first.");return;}else m.sel.push(d.mat);m.media={};m.done=null;m.cap=null;m.saved=null;m.t=0;render();return;}
+  if(d.itab){T.ins.tab=d.itab;render();return;}
+  if(d.lp){T.ins.p=+d.lp;T.ins.tab="lp";render();window.scrollTo(0,0);return;}
+  if(d.usemat){Object.assign(T.mk,{tab:"brief",fmt:"image",sel:[d.usemat],cap:null,saved:null,media:{},done:null});S.view="make";render();window.scrollTo(0,0);return;}
+  if(d.a==="copyrep"){const ok=()=>toast("Report copied"),no=()=>toast("Copying is blocked here. Select the text on the page instead.");try{navigator.clipboard.writeText(reportText()).then(ok,no);}catch(e){no();}return;}
+  if(d.a==="sample"){const M=material(),sel=T.mk.sel.map(id=>M.find(m=>m.id===id)).filter(Boolean);slotsFor(sel).forEach((_,i)=>{if(!T.mk.media[i])T.mk.media[i]={sample:true};});render();return;}
+  if(d.a==="pub"){const mk=T.mk,M=material(),sel=mk.sel.map(id=>M.find(m=>m.id===id)).filter(Boolean),f=FMTS[mk.fmt],ids=Object.keys(REM[mk.fmt]).map(n=>CHID[n]);
+    let post=mk.saved&&T.made.find(p=>p.id===mk.saved);
+    if(!post){const el=document.querySelector("[data-mkcap]"),cap=(el?el.value.trim():"")||sel[0].post.cap;post={...sel[0].post,cap,id:"m"+(T.made.length+1),cls:mkCol(0),made:f[0]+" with your media",slot:{day:SLOTS[T.made.length%SLOTS.length],time:"18:00"}};T.made.push(post);mk.saved=post.id;}
+    T.posts[post.id]=ids;if(d.v==="now"){T.pub[post.id]=true;T.log.unshift({who:post.title,time:nowTime(),label:`${f[0]} on ${ids.length} channels`});T.newest="log";}else T.newest=post.id;
+    mk.done=d.v;toast(d.v==="now"?`Published on ${ids.length} channels (simulated)`:`Scheduled on ${ids.length} channels (simulated)`);render();return;}
+  if(d.tab){T.mk.tab=d.tab;render();window.scrollTo(0,0);return;}
+  if(d.brief){const w=WEEK[+d.brief];Object.assign(T.mk,{tab:"brief",fmt:w[1],sel:[...w[2]],cap:null,saved:null,media:{},done:null});render();window.scrollTo(0,0);return;}
+  if(d.a==="addp"){T.mk.adding=true;render();const f=document.querySelector("[data-ap=name]");if(f)f.focus();return;}
+  if(d.a==="addp-no"){T.mk.adding=false;render();return;}
+  if(d.a==="addp-ok"){const cl=v=>v.replace(/[<>&"`$]/g,"").trim(),n=cl(document.querySelector("[data-ap=name]").value),ro=cl(document.querySelector("[data-ap=role]").value);
+    if(!n){toast("Type a name first.");document.querySelector("[data-ap=name]").focus();return;}
+    T.people.push({name:n,role:ro});T.mk.who="p:"+(T.people.length-1);T.mk.adding=false;T.mk.saved=null;toast(n+" added. The script now features them.");render();return;}
+  if(d.who){T.mk.who=d.who;T.mk.saved=null;render();return;}
+  if(d.a==="copy"){const M=material(),sel=T.mk.sel.map(id=>M.find(m=>m.id===id)).filter(Boolean),txt=briefText(sel);
+    const ok=()=>toast("Brief copied"),no=()=>toast("Copying is blocked here. Select the text on the page instead.");
+    try{navigator.clipboard.writeText(txt).then(ok,no);}catch(e){no();}return;}
+  if(d.fmt){T.mk.media={};T.mk.done=null;T.mk.fmt=d.fmt;T.mk.saved=null;T.mk.t=0;render();return;}
+  if(d.col){T.mk.color=d.col;T.mk.saved=null;render();return;}
+  if(d.len){T.mk.len=+d.len;T.mk.t=0;T.mk.saved=null;render();return;}
+  if(d.pace){T.mk.pace=d.pace;T.mk.saved=null;render();return;}
+  if(d.a==="again"){Object.assign(T.mk,{sel:[],cap:null,saved:null,t:0,tab:"brief",media:{},done:null});render();window.scrollTo(0,0);return;}
+  if(d.a==="keep"){const mk=T.mk,M=material(),sel=mk.sel.map(id=>M.find(m=>m.id===id)).filter(Boolean);if(!sel.length)return;const f=FMTS[mk.fmt],n=sel.length;
+    const el=document.querySelector("[data-mkcap]"),cap=(el?el.value.trim():"")||sel[0].post.cap;
+    const post={...sel[0].post,cap,id:"m"+(T.made.length+1),cls:mkCol(0),made:"Brief for a "+f[0].toLowerCase()+(mk.fmt==="video"?`, ${mk.len} seconds`:mk.fmt==="carousel"?`, ${n+1} images`:""),slot:{day:SLOTS[T.made.length%SLOTS.length],time:"18:00"}};
+    T.made.push(post);mk.saved=post.id;toast("Brief added to Posts");render();return;}
+  if(d.a==="playvid"){const v=document.getElementById("introvid");v.controls=true;b.hidden=true;const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{b.hidden=false;v.controls=false;toast("The video could not start. Try again.");});return;}
+  if(d.a==="signup"){S.stage="zernio";}
+  else if(d.a==="zernio"){b.disabled=true;b.textContent="Connecting…";setTimeout(()=>{S.stage="voice";render();window.scrollTo(0,0);},quick?0:900);return;}
+  else if(d.a==="voice-ok"){S.stage="found";render();window.scrollTo(0,0);return;}
+  else if(d.a==="vnext"){if(T.voice.step>=4){S.stage="found";}else T.voice.step++;render();window.scrollTo(0,0);return;}
+  else if(d.a==="readsite"){const V=T.voice;V.site="reading";render();setTimeout(()=>{V.site="done";V.price="€30 to €60";if(!V.opts.always.includes("Deadlift Club")){V.opts.always.splice(2,0,"Deadlift Club");V.sel.always.push("Deadlift Club");}if(S.stage==="voice")render();},quick?0:1000);return;}
+  else if(d.a==="vpaste"){T.voice.paste=!T.voice.paste;render();const f=document.getElementById("vguide");if(f)f.focus();return;}
+  else if(d.a==="vback"){T.voice.step=Math.max(0,T.voice.step-1);render();return;}
+  else if(d.vpick){T.voice.pick=d.vpick;}
+  else if(d.vprice){T.voice.price=d.vprice;}
+  else if(d.vtog){const a=T.voice.sel[d.vtog],k=a.indexOf(d.w);k>=0?a.splice(k,1):a.push(d.w);}
+  else if(d.a==="load"){load();return;}
+  else if(d.a==="enter"){S.stage="app";}
+  else if(d.go){if(d.go==="themes"){d.go="ins";T.ins.tab="topics";}S.view=d.go;T.newest=null;render();window.scrollTo(0,0);return;}
+  else if(d.open){T.open=d.open;T.group="all";S.view="studio";render();window.scrollTo(0,0);return;}
+  else if(d.conn){if(T.conn.has(d.conn)){T.conn.delete(d.conn);toast(CHN[d.conn]+" disconnected (simulated)");}else{T.conn.add(d.conn);toast(CHN[d.conn]+" connected (simulated)");}}
+  else if(d.chan){S.dd=false;T.chan=d.chan;S.view="channel";render();window.scrollTo(0,0);return;}
+  else if(d.a==="inbox"){S.inbox=!S.inbox;}
+  else if(d.xr){T.xr[d.xr]=d.v;if(d.v==="done")toast("Public reply published on X (simulated)");}
+  else if(d.slide){T.slide[d.slide]=((T.slide[d.slide]||0)+1)%3;}
+  else if(d.g){T.group=d.g;}
+  else if(d.f){T.filter=d.f;}
+  else if(d.tone){T.tone[d.id]=d.tone;delete T.text[d.id];}
+  else if(d.pub){const id=+d.pub;const el=document.getElementById(`reply-${S.cur}-${id}`);
+    if(el&&!el.value.trim()){toast("Write a reply before publishing.");el.focus();return;}
+    publish(id);toast("Reply published on Google (simulated)");}
+  else if(d.a==="bulk"){const h=waiting().filter(r=>r.stars===5);h.forEach(r=>publish(r.id));toast(h.length+" replies published on Google (simulated)");}
+  else if(d.ch){const s=(T.off[d.p]??=new Set());s.has(d.ch)?s.delete(d.ch):s.add(d.ch);}
+  else if(d.sched){const p=AP().find(x=>x.id===d.sched),ch=chosen(p);T.posts[p.id]=ch;T.newest=p.id;toast(`Post scheduled on ${ch.length} ${ch.length===1?"channel":"channels"} (simulated)`);}
+  else if(d.a==="connall"){CH.forEach(c=>T.conn.add(c[0]));toast(`All ${CH.length} channels connected (simulated)`);}
+  else return;
+  render();
+});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("[data-vadd]")){e.preventDefault();const k=e.target.dataset.vadd,w=clean(e.target.value);if(w&&!T.voice.opts[k].includes(w)){T.voice.opts[k].push(w);T.voice.sel[k].push(w);render();const f=document.querySelector(`[data-vadd=${k}]`);if(f)f.focus();}return;}
+  if(e.key==="Enter"&&e.target.matches("[data-ap]")){e.preventDefault();const b=document.querySelector("[data-a=addp-ok]");if(b)b.click();return;}
+  if(S.dd){const it=[...document.querySelectorAll(".ddm button")],i=it.indexOf(document.activeElement);if(e.key==="Escape"){S.dd=false;render();const t=document.querySelector(".dd");if(t)t.focus();return;}if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();const n=it[(i+(e.key==="ArrowDown"?1:it.length-1))%it.length];if(n)n.focus();return;}}
+  if((e.key==="Enter"||e.key===" ")&&e.target.matches("[role=button]")){e.preventDefault();e.target.click();}});
+document.addEventListener("change",e=>{const t=e.target;if(t.matches("[data-vfile]")){const f=t.files&&t.files[0];if(f){T.voice.file=clean(f.name);render();}return;}if(t.matches("input[data-slot]")){const f=t.files&&t.files[0];if(f){T.mk.media[t.dataset.slot]={url:URL.createObjectURL(f),kind:f.type.startsWith("video")?"video":"image",name:f.name};render();}return;}if(t.matches("select[data-sub]")){T.sub[t.dataset.sub]=t.value;render();}else if(t.matches("select[data-board]")){T.board=t.value;}});
+document.addEventListener("input",e=>{const t=e.target;if(t.matches("textarea[data-id]")){T.text[t.dataset.id]=t.value;fit(t);}else if(t.matches("textarea[data-mkcap]")){T.mk.cap=t.value;fit(t);}else if(t.matches("[data-vctx]")){T.voice.ctx[t.dataset.vctx]=t.value;}else if(t.matches("[data-vguide]")){T.voice.guide=t.value;}});
+render();
+</script>
+
+</body>
+</html>
