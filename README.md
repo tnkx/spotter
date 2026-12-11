@@ -1,5 +1,7 @@
 # Spotter
 
+[![▶ Try the live demo](https://img.shields.io/badge/%E2%96%B6%20Try%20the%20live%20demo-spotter--kappa--two.vercel.app-2f6f4f?style=for-the-badge)](https://spotter-kappa-two.vercel.app/)
+
 **What your customers say, turned into what you post.**
 
 Spotter is a tool for small local businesses (gyms, studios, cafés). It reads a business's reviews, comments and messages. Then it drafts the replies and the social posts in the owner's own voice. The owner approves every one with a click.
